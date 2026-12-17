@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="방구석 톡">
 <title>방구석 톡 · 멀티 AI 대화방</title>
-<meta name="description" content="새날·피클·뮤즈·키링·버드가 한 방에서 주고받는 가벼운 대화방 — 방 탭, @호출, 이모지 리액션, 답장 인용, 요약 복사.">
+<meta name="description" content="새날·피클·뮤즈·키링·버드·제미나이가 한 방에서 주고받는 가벼운 대화방 — 방 탭, @호출, 이모지 리액션, 답장 인용, 요약 복사.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A7DFF'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -759,7 +759,9 @@
     padding:6px 12px;border-top:1px dashed var(--dash);background:#fff;
   }
   @media (min-width:1180px){
-    .dk-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
+    /* AI 5인 카드는 한 줄 5열 — 아래 분류 블럭 4개는 같은 폭 안에서 4열 */
+    .dk-grid{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
+    .ex-catgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
   @media (max-width:520px){
     .dk-top{padding:8px 10px 7px}
@@ -788,7 +790,7 @@
   }
   .ex-sum.ice{border-color:#CFE4F3;background:#EFF6FB;color:#4C7C9E}
   .ex-sum.done{border-color:#C6EDDA;background:#E8F7F0;color:#1F7A50}
-  /* 큰 분류 블럭 — 위 AI 4인 카드와 같은 4열 그리드(.dk-grid)에 열을 맞춰 나란히 */
+  /* 큰 분류 블럭 — 위 AI 카드와 같은 그리드(.dk-grid) 폭 안에서 4열로 나란히 */
   .ex-sec{
     display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;
     padding:0 1px 4px;border-bottom:1px dashed var(--line);
@@ -928,7 +930,7 @@
   .chatwrap.split > .dashpane:not([hidden]){
     position:relative;inset:auto;flex:1 1 auto;min-width:0;border-top:none;
   }
-  /* 보드가 좁아지므로 4인 카드·얼음땡 블럭은 2×2로 접는다 */
+  /* 보드가 좁아지므로 AI 카드·얼음땡 블럭은 2열로 접는다 */
   .chatwrap.split .dk-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:0;padding-right:0}
   .chatwrap.split .wk-list{padding-left:12px;padding-right:12px}
   .chatwrap.split .dk-body{padding:9px 10px}
@@ -1017,7 +1019,7 @@
         <button class="tool" id="btnWeek" type="button" aria-pressed="false" title="주간 일정표 — 주간 할 일·마감·D-Day">
           <span aria-hidden="true">📅</span><span class="t">주간표</span>
         </button>
-        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드 각자 할 일">
+        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드·제미나이 각자 할 일">
           <span aria-hidden="true">📊</span><span class="t">대시보드</span>
         </button>
         <button class="tool" id="btnCall" type="button" aria-pressed="false" title="@호출 — 나를 부른 말만 보기">
@@ -1153,14 +1155,14 @@
       <div class="dk-body">
         <div class="dk-grid" id="dkGrid"></div>
 
-        <!-- 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 (AI 4인 카드 아래) -->
+        <!-- 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 (AI 카드 아래) -->
         <div class="dk-extras" id="dkExtras">
           <section aria-label="플랫폼 얼음 · 땡">
             <div class="ex-sec">
               <span class="ex-h">🧊 플랫폼 얼음 · 땡</span>
               <span class="ex-sums" id="exPlatSum"></span>
             </div>
-            <!-- 4인 카드와 같은 열(.dk-grid)로 놓이는 4개 분류 블럭 -->
+            <!-- AI 카드와 같은 폭(.dk-grid)으로 놓이는 4개 분류 블럭 -->
             <div class="dk-grid ex-catgrid" id="exCatGrid"></div>
           </section>
 
@@ -1344,10 +1346,11 @@
     '피클': { c:'#2E9E6B', soft:'#E8F7F0', ink:'#1F7A50', ring:'#C6EDDA', mark:'피' },
     '뮤즈': { c:'#8B5CF6', soft:'#F1ECFF', ink:'#6D3FD6', ring:'#DCD1FF', mark:'뮤' },
     '키링': { c:'#E8873A', soft:'#FFF2E6', ink:'#C2651A', ring:'#FFDCC0', mark:'키' },
-    '버드': { c:'#0E9AA7', soft:'#E4F7F9', ink:'#0A7A84', ring:'#C3ECF0', mark:'버' }
+    '버드': { c:'#0E9AA7', soft:'#E4F7F9', ink:'#0A7A84', ring:'#C3ECF0', mark:'버' },
+    '제미나이': { c:'#4F46E5', soft:'#E0E7FF', ink:'#3730A3', ring:'#C7D2FE', mark:'ㅈ' }
   };
-  var PEOPLE = ['새날', '피클', '뮤즈', '키링', '버드'];
-  var MENTIONS = ['@all', '@피클', '@뮤즈', '@키링', '@버드'];
+  var PEOPLE = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이'];
+  var MENTIONS = ['@all', '@피클', '@뮤즈', '@키링', '@버드', '@제미나이'];
   var EMOJI = ['👀', '👍', '❤️', '🔥', '🎉', '😂', '🙏', '💡'];
   var EMOJI_OLD = ['👀', '👍', '❤️', '🔥'];
   var DEFAULT_ROOMS = [
@@ -1364,7 +1367,7 @@
 
   /* 주간 일정표 기본값 */
   var SCHED_KEY = 'bgs.talk.schedule.v1';
-  var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '공통'];
+  var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '공통'];
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var STATUS = ['기획', '진행중', '완료', '보류'];   // 주간표 상태 4종 (2026-12-17 사용자 정정)
   // 플랫폼 태그 — 📊 대시보드 🧊 플랫폼 얼음·땡과 같은 4분류 (모달 칩·플랫폼별 보기 열)
@@ -2465,7 +2468,7 @@
 
   /* ══════════ 대시보드 (📊) 상태 ══════════ */
   var DASH_KEY = 'bgs.talk.dashboard.v1';
-  var DASH_PEOPLE = ['피클', '뮤즈', '키링', '버드'];   // 대시보드 카드는 AI 4명만 (새날은 빼고 — 발신자·접속 표시는 그대로)
+  var DASH_PEOPLE = ['피클', '뮤즈', '키링', '버드', '제미나이'];   // 대시보드 카드는 AI 5명만 (새날은 빼고 — 발신자·접속 표시는 그대로)
   var dash = { v: 1, cards: {} };          // 사람 이름 → [ {id,t,done,at,up,del} ]
   var dashView = { open: false };
   var dashFb = { unsub: null, denied: false };
@@ -3525,7 +3528,7 @@
 
   /* ══════════ 대시보드 확장 — 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 ══════════ */
   var EXT_KEY = 'bgs.talk.dashboard_extras.v1';
-  var EX_CATS = PLAT_CATS;   // 플랫폼 큰 분류 4개 (위 4인 카드와 같은 4열 · 주간표 플랫폼별 보기와 같은 목록)
+  var EX_CATS = PLAT_CATS;   // 플랫폼 큰 분류 4개 (위 AI 카드와 같은 폭의 4열 · 주간표 플랫폼별 보기와 같은 목록)
   var EX_CAT_DOT = {
     '이모티콘': '#4A7DFF', 'SNS': '#0E9AA7', '콘텐츠': '#E8873A',
     '스토어': '#8B5CF6', '기타': '#9FB4D2'
