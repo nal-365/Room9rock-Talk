@@ -95,6 +95,20 @@
   .rtab.add{border-style:dashed;background:var(--blue-soft);color:var(--blue-ink);border-color:#BCD3F6;font-weight:800}
   .rtab.add:hover{background:#DEEAFF}
 
+  /* 방 탭 안의 작은 삭제(✕) — 지금 보고 있는 방에만, 방이 둘 이상일 때만 */
+  .rtabwrap{position:relative;display:inline-flex;flex:0 0 auto;min-width:0}
+  .rtabwrap.hasdel .rtab{padding-right:27px}
+  .rtabx{
+    position:absolute;right:5px;top:50%;transform:translateY(-50%);
+    width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+    font-size:10px;line-height:1;font-weight:900;color:#fff;
+    background:rgba(255,255,255,.24);cursor:pointer;
+    transition:background .12s,transform .12s;
+  }
+  .rtabx:hover{background:rgba(255,255,255,.46)}
+  .rtabx:active{transform:translateY(-50%) scale(.92)}
+  .rtabx:focus-visible{outline:2px solid #fff;outline-offset:1px}
+
   .tools{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
   .tool{
     display:inline-flex;align-items:center;gap:5px;
@@ -369,6 +383,11 @@
   .btn.ghost{background:#F7FAFF;border-style:dashed;color:#5A6E92;font-size:12.5px}
   .btn.danger{background:#FDECEC;border-color:#F3C9C4;color:#B4433B}
   .btn.danger:hover{background:#FBE0DE;color:#9E3A33;border-color:#EDB6AF}
+  .btn.danger.solid{
+    background:#D64B3E;border-color:#C74034;color:#fff;
+    box-shadow:0 6px 14px rgba(214,75,62,.26);
+  }
+  .btn.danger.solid:hover{background:#C13F33;border-color:#B3382D;color:#fff;transform:translateY(-1px)}
   .sheet textarea{
     width:100%;border:1px solid var(--line-strong);border-radius:11px;padding:10px;
     font-size:12px;line-height:1.6;resize:vertical;min-height:160px;outline:none;
@@ -587,6 +606,24 @@
   </div>
 </div>
 
+<!-- 방 삭제 확인 -->
+<div class="modal" id="delModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delT">
+    <h2 id="delT">방 삭제</h2>
+    <p class="sub" id="delSub">—</p>
+    <div class="fld" id="delPwWrap" hidden>
+      <label for="delPw">방 암호</label>
+      <input class="inp" id="delPw" type="password" maxlength="20" inputmode="numeric" placeholder="방 암호를 넣어 주세요" autocomplete="off">
+      <p class="note" id="delPwErr" style="color:#B4433B" hidden>암호가 맞지 않아요.</p>
+    </div>
+    <p class="note" id="delNote">이 방의 메시지와 접속 기록이 함께 지워져요. 되돌릴 수 없어요.</p>
+    <div class="acts2">
+      <button class="btn" id="delCancel" type="button">취소</button>
+      <button class="btn danger solid" id="delGo" type="button">삭제</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -659,7 +696,7 @@
   }
 
   /* ══════════ 상태 ══════════ */
-  var state = { v: 1, rooms: [], msgs: {}, as: '새날', filter: false, pw: {} };
+  var state = { v: 1, rooms: [], msgs: {}, as: '새날', filter: false, pw: {}, gone: [] };
   var replyTo = null;
   var currentRoomId = null;
   var unlocked = [];
@@ -676,6 +713,7 @@
       if (Array.isArray(d.rooms)) state.rooms = d.rooms.filter(function (r) { return r && r.id && r.name; });
       if (d.msgs && typeof d.msgs === 'object') state.msgs = d.msgs;
       if (d.pw && typeof d.pw === 'object') state.pw = d.pw;
+      if (Array.isArray(d.gone)) state.gone = d.gone.filter(function (x) { return typeof x === 'string'; });
       // 발신자는 저장값을 되살리지 않는다 — 기본은 늘 '새날', AI는 주소 ?as=로만 지정
       state.filter = !!d.filter;
       return true;
@@ -694,7 +732,9 @@
   }
 
   function ensureDefaults() {
+    var gone = state.gone || [];
     DEFAULT_ROOMS.forEach(function (d, i) {
+      if (gone.indexOf(d.id) >= 0) return; // 일부러 지운 기본 방은 되살리지 않는다
       var found = state.rooms.some(function (r) { return r.id === d.id; });
       if (!found) state.rooms.splice(i, 0, { id: d.id, name: d.name, createdAt: 0, base: true });
     });
@@ -732,13 +772,22 @@
 
   /* ══════════ 렌더 ══════════ */
   function renderTabs() {
+    var canDel = state.rooms.length > 1;
     var html = state.rooms.map(function (r) {
       var n = liveMsgs(r.id).length;
-      return '<button class="rtab' + (r.id === currentRoomId ? ' on' : '') + '" type="button" data-room="' + esc(r.id) + '">' +
+      var on = r.id === currentRoomId;
+      var tab = '<button class="rtab' + (on ? ' on' : '') + '" type="button" data-room="' + esc(r.id) + '">' +
         (r.pw ? '<span class="lk" aria-hidden="true">🔒</span>' : '') +
         '<span>' + esc(r.name) + '</span>' +
         (n ? '<span class="cnt">' + n + '</span>' : '') +
         '</button>';
+      // 지금 보고 있는 방에만 작은 ✕ — 튿에 묻히지 않게 탭 안쪽 오른쪽에.
+      // 마지막 한 방은 지울 수 없으므로 ✕를 그리지 않는다.
+      if (on && canDel) {
+        return '<span class="rtabwrap hasdel">' + tab +
+          '<button class="rtabx" type="button" data-delroom="' + esc(r.id) + '" aria-label="' + esc(r.name) + ' 방 삭제" title="방 삭제">✕</button></span>';
+      }
+      return '<span class="rtabwrap">' + tab + '</span>';
     }).join('');
     html += '<button class="rtab add" type="button" data-add="1" title="새 방 만들기">+ 방</button>';
     $('#roomTabs').innerHTML = html;
@@ -1167,6 +1216,118 @@
     }
   }
 
+  /* ══════════ 방 삭제 ══════════ */
+  var delTarget = null;
+
+  function roomById(id) {
+    for (var i = 0; i < state.rooms.length; i++) if (state.rooms[i].id === id) return state.rooms[i];
+    return null;
+  }
+
+  function openDelModal(rid) {
+    var r = roomById(rid);
+    if (!r) return;
+    if (state.rooms.length <= 1) { toast('마지막 방은 지울 수 없어요'); return; }
+    delTarget = r;
+    var n = liveMsgs(r.id).length;
+    $('#delSub').textContent = "'" + r.name + "' 방과 메시지 " + n + "개를 삭제할까요?";
+    // 잠긴 방은 암호를 넣어야 지울 수 있다 (이미 이 화면에서 연 방은 그대로)
+    var needPw = !!r.pw && isLocked(r);
+    $('#delPwWrap').hidden = !needPw;
+    $('#delNote').innerHTML = needPw
+      ? '잠긴 방이에요. 방 암호를 넣으면 삭제할 수 있어요. 지운 뒤에는 되돌릴 수 없어요.'
+      : '이 방의 메시지와 접속 기록이 함께 지워져요. 되돌릴 수 없어요.';
+    $('#delPwErr').hidden = true;
+    $('#delPw').value = '';
+    $('#delModal').hidden = false;
+    setTimeout(function () {
+      if (needPw) $('#delPw').focus(); else $('#delGo').focus();
+    }, 40);
+  }
+  function closeDelModal() { $('#delModal').hidden = true; delTarget = null; }
+
+  function confirmDel() {
+    var r = delTarget;
+    if (!r) { closeDelModal(); return; }
+    if (r.pw && isLocked(r)) {
+      var v = $('#delPw').value;
+      if (!v) { $('#delPw').focus(); return; }
+      if (simpleHash(v) !== r.pw) {
+        $('#delPwErr').hidden = false;
+        $('#delPw').select();
+        return;
+      }
+    }
+    var name = r.name, cnt = liveMsgs(r.id).length;
+    closeDelModal();
+    removeRoom(r);
+    toast('“' + name + '” 방과 메시지 ' + cnt + '개를 지웠어요');
+  }
+
+  // 이 방의 로컬·원격 기록을 모두 지우고 남은 첫 번째 방으로 옮긴다
+  function removeRoom(r) {
+    var rid = r.id;
+    var wasCurrent = currentRoomId === rid;
+    removeRoomRemote(r);
+    if (state.msgs && state.msgs[rid]) delete state.msgs[rid];
+    unsubMsgs();
+    var idx = -1;
+    for (var i = 0; i < state.rooms.length; i++) if (state.rooms[i].id === rid) idx = i;
+    if (idx >= 0) state.rooms.splice(idx, 1);
+    // 지운 기본 방은 다시 깔리지 않게 표시
+    if (r.base) {
+      state.gone = state.gone || [];
+      if (state.gone.indexOf(rid) < 0) state.gone.push(rid);
+    }
+    unlocked = unlocked.filter(function (k) { return String(k).indexOf(rid + ':') !== 0; });
+    saveUnlocked();
+    saveLocal();
+    if (wasCurrent) {
+      replyTo = null;
+      currentRoomId = state.rooms.length ? state.rooms[0].id : null;
+      setRoom(currentRoomId);
+    } else {
+      renderTabs(); renderStatus();
+    }
+  }
+
+  function unsubMsgs() {
+    try { if (fb.unsubMsg) fb.unsubMsg(); } catch (e) {}
+    fb.unsubMsg = null;
+  }
+
+  // Firestore: 방 문서 · messages 하위 문서 · 이 방의 접속 기록을 함께 지운다 (가능하면)
+  function removeRoomRemote(r) {
+    if (!r || !fb.ready || !fb.db) return;
+    try {
+      PEOPLE.forEach(function (n) {
+        try { presenceCol().doc(presenceDocId(r.id, n)).delete().catch(function () {}); } catch (e) {}
+      });
+      if (presence.myDocId === presenceDocId(r.id, state.as)) presence.myDocId = null;
+      if (presence.myLocalId === presenceDocId(r.id, state.as)) presence.myLocalId = null;
+      var docRef = fbRoot().doc(r.id);
+      var col = docRef.collection('messages');
+      col.get().then(function (snap) {
+        var refs = [];
+        snap.forEach(function (d) { refs.push(d.ref); });
+        (function burn() {
+          if (!refs.length) {
+            docRef.delete().catch(function () {});
+            return;
+          }
+          var batch = fb.db.batch();
+          refs.splice(0, 400).forEach(function (ref) {
+            try { batch.delete(ref); } catch (e) {}
+          });
+          batch.commit().then(burn, function () { docRef.delete().catch(function () {}); });
+        })();
+      }).catch(function () {
+        // 메시지를 못 읽어도 방 문서는 지워 본다
+        try { docRef.delete().catch(function () {}); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
   /* ══════════ Firestore (실시간) ══════════ */
   var FB_CONFIG = {
     apiKey: 'AIzaSyCkQ0DBbl1q-YTr5GSH0SG_FbJgRW0Nn6g',
@@ -1474,6 +1635,8 @@
   /* ══════════ 이벤트 ══════════ */
   function bind() {
     $('#roomTabs').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-delroom]');
+      if (del) { e.preventDefault(); openDelModal(del.getAttribute('data-delroom')); return; }
       var add = e.target.closest('[data-add]');
       if (add) { openRoomModal(); return; }
       var b = e.target.closest('[data-room]');
@@ -1540,15 +1703,20 @@
     $('#infoClose').addEventListener('click', function () { $('#infoModal').hidden = true; });
     $('#copyClose').addEventListener('click', function () { $('#copyModal').hidden = true; });
     $('#copyText').addEventListener('click', function () { this.select(); });
+    $('#delCancel').addEventListener('click', closeDelModal);
+    $('#delGo').addEventListener('click', confirmDel);
+    $('#delPw').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); confirmDel(); }
+    });
 
-    ['roomModal', 'lockModal', 'infoModal', 'copyModal'].forEach(function (id) {
+    ['roomModal', 'lockModal', 'infoModal', 'copyModal', 'delModal'].forEach(function (id) {
       $('#' + id).addEventListener('click', function (e) {
         if (e.target === this) this.hidden = true;
       });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      ['roomModal', 'lockModal', 'infoModal', 'copyModal'].forEach(function (id) { $('#' + id).hidden = true; });
+      ['roomModal', 'lockModal', 'infoModal', 'copyModal', 'delModal'].forEach(function (id) { $('#' + id).hidden = true; });
     });
 
     window.addEventListener('storage', function (e) {
