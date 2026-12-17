@@ -1121,7 +1121,7 @@
         <div class="wk-views" id="wkViews" role="group" aria-label="보기 방식 — 요일별 · 상태별 · 플랫폼별">
           <button type="button" data-view="day" class="on" aria-pressed="true" title="미정 + 월~일 8칸 — 끌어서 요일 바꾸기">요일별</button>
           <button type="button" data-view="st" aria-pressed="false" title="기획·얼음·땡·완료·일정 5칸 — 끌어서 상태 바꾸기">상태별</button>
-          <button type="button" data-view="plat" aria-pressed="false" title="플랫폼별 칸 — 끌어서 플랫폼 바꾸기">플랫폼별</button>
+          <button type="button" data-view="plat" aria-pressed="false" title="플랫폼별 칸 — 미지정 + 이모티콘·SNS·콘텐츠·스토어 4분류, 끌어서 바꾸기">플랫폼별</button>
         </div>
       </div>
 
@@ -1268,7 +1268,7 @@
 <div class="modal" id="itemModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="itemT">
     <h2 id="itemT">일정 추가</h2>
-    <p class="sub">이번 주 주간표에 한 줄 넣어요. 요일·플랫폼은 눌러도 되고 직접 써도 돼요.</p>
+    <p class="sub">이번 주 주간표에 한 줄 넣어요. 요일·플랫폼은 눌러도 되고 직접 써도 돼요(플랫폼은 이모티콘·SNS·콘텐츠·스토어 4분류로 모여요).</p>
     <div class="fld">
       <label for="itTitle">할 일</label>
       <input class="inp" id="itTitle" maxlength="60" placeholder="예: 상세페이지 문구 다듬기" autocomplete="off">
@@ -1287,9 +1287,9 @@
       <input class="inp" id="itDue" maxlength="24" placeholder="월~일을 누르거나 직접 입력 (예: 금요일 오전)" autocomplete="off">
     </div>
     <div class="fld">
-      <label for="itPlat">플랫폼 (선택)</label>
-      <div class="seg plats" id="itPlatChips" role="group" aria-label="플랫폼"></div>
-      <input class="inp" id="itPlat" maxlength="20" placeholder="예: 카카오 · 릿툰 · 공통/기타 — 직접 써도 돼요" autocomplete="off">
+      <label for="itPlat">플랫폼 (선택) — 4분류</label>
+      <div class="seg plats" id="itPlatChips" role="group" aria-label="플랫폼 분류"></div>
+      <input class="inp" id="itPlat" maxlength="20" placeholder="이모티콘 · SNS · 콘텐츠 · 스토어 — 직접 써도 돼요" autocomplete="off">
     </div>
     <div class="fld">
       <label>상태</label>
@@ -1364,9 +1364,28 @@
   var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '공통'];
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var STATUS = ['기획', '얼음', '땡', '완료', '일정'];
-  // 플랫폼 태그 — 모달 칩·플랫폼별 보기 열의 기본 순서
-  var PLATS = ['카카오', 'OGQ', '라인', '인스타', '스레드', '블로그', '치지직', '유튜브', '릿툰', '웹툰', '클래스101', '스마트스토어', '크라우드픽', '공통/기타'];
+  // 플랫폼 태그 — 📊 대시보드 🧊 플랫폼 얼음·땡과 같은 4분류 (모달 칩·플랫폼별 보기 열)
+  var PLAT_CATS = ['이모티콘', 'SNS', '콘텐츠', '스토어'];
   var PLAT_NONE = '미지정';
+  // 예전에 쓰던 세부 플랫폼 이름은 4분류로 옮겨 읽는다(저장값은 그대로 두고 보기에서만 묶는다)
+  var PLAT_ALIAS = {
+    '카카오': '이모티콘', '카카오이모티콘': '이모티콘', 'OGQ': '이모티콘', '오지큐': '이모티콘',
+    '라인': '이모티콘', 'LINE': '이모티콘', '라인스티커': '이모티콘', '미니티콘': '이모티콘',
+    '크라우드픽': '이모티콘',
+    '인스타': 'SNS', '인스타그램': 'SNS', '인스타릴스': 'SNS', '스레드': 'SNS', '블로그': 'SNS',
+    '네이버블로그': 'SNS', '치지직': 'SNS', '유튜브': 'SNS', '숲': 'SNS', 'SOOP': 'SNS',
+    '릿툰': '콘텐츠', '웹툰': '콘텐츠', '클래스101': '콘텐츠', '클래스101강의': '콘텐츠',
+    '스마트스토어': '스토어', '네이버스마트스토어': '스토어'
+  };
+  // 이름 비교용 — 공백·대소문자 차이를 없앤다
+  function platKey(p) { return nfc(String(p == null ? '' : p)).replace(/\s+/g, '').toUpperCase(); }
+  // 플랫폼 이름 → 4분류(이모티콘·SNS·콘텐츠·스토어). 어느 쪽도 아니면 '' (플랫폼별 보기에서 미지정 칸)
+  function platGroupOf(p) {
+    var k = platKey(p);
+    if (!k) return '';
+    for (var i = 0; i < PLAT_CATS.length; i++) if (platKey(PLAT_CATS[i]) === k) return PLAT_CATS[i];
+    return PLAT_ALIAS[k] || '';
+  }
   // 예전 저장값(대기·진행중·막힘)은 새 이름으로 옮겨 읽는다
   var ST_OLD = { '대기': '기획', '진행중': '땡', '막힘': '얼음' };
   var SHARED_P = { c: '#7B8CA8', soft: '#F1F5FC', ink: '#52668A', ring: '#D8E2F2' };
@@ -2738,18 +2757,10 @@
   function stCols() {
     return STATUS.map(function (s) { return { k: s, label: s, sub: '' }; });
   }
-  // 플랫폼별 — 이 주에 항목이 있는 플랫폼만 열로 세우고, 빈칸은 늘 '미지정'
+  // 플랫폼별 — 대시보드와 같은 4분류 + 미지정 = 늘 같은 5칸(비어 있어도 서서 끌어다 놓고 + 로 넣는다)
   function platCols() {
-    var used = {}, extra = [];
-    weekLive(schedView.key).forEach(function (it) {
-      var p = String(it.plat || '').trim();
-      if (!p) return;
-      used[p] = true;
-      if (PLATS.indexOf(p) < 0 && extra.indexOf(p) < 0) extra.push(p);
-    });
     var out = [{ k: PLAT_NONE, label: PLAT_NONE, sub: '플랫폼 없음', none: true }];
-    PLATS.forEach(function (p) { if (used[p]) out.push({ k: p, label: p, sub: '' }); });
-    extra.forEach(function (p) { out.push({ k: p, label: p, sub: '직접 입력' }); });
+    PLAT_CATS.forEach(function (p) { out.push({ k: p, label: p, sub: '' }); });
     return out;
   }
   function colDefs() {
@@ -2760,7 +2771,7 @@
   // 항목이 지금 보기에서 들어갈 칸
   function colKeyOf(it) {
     if (layout.group === 'st') return STATUS.indexOf(it.st) >= 0 ? it.st : '기획';
-    if (layout.group === 'plat') return String(it.plat || '').trim() || PLAT_NONE;
+    if (layout.group === 'plat') return platGroupOf(it.plat) || PLAT_NONE;
     var i = DAYS.indexOf(String(it.due || '').trim().charAt(0));
     return i < 0 ? '미정' : DAYS[i];
   }
@@ -3060,7 +3071,7 @@
   function renderPlatChips() {
     if (!schedDraft) return;
     var cur = String(schedDraft.plat || '').trim();
-    $('#itPlatChips').innerHTML = PLATS.map(function (p) {
+    $('#itPlatChips').innerHTML = PLAT_CATS.map(function (p) {
       return '<button type="button" data-plat="' + esc(p) + '"' +
         (cur === p ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(p) + '</button>';
     }).join('');
@@ -3505,7 +3516,7 @@
 
   /* ══════════ 대시보드 확장 — 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 ══════════ */
   var EXT_KEY = 'bgs.talk.dashboard_extras.v1';
-  var EX_CATS = ['이모티콘', 'SNS', '콘텐츠', '스토어'];   // 플랫폼 큰 분류 4개 (위 4인 카드와 같은 4열)
+  var EX_CATS = PLAT_CATS;   // 플랫폼 큰 분류 4개 (위 4인 카드와 같은 4열 · 주간표 플랫폼별 보기와 같은 목록)
   var EX_CAT_DOT = {
     '이모티콘': '#4A7DFF', 'SNS': '#0E9AA7', '콘텐츠': '#E8873A',
     '스토어': '#8B5CF6', '기타': '#9FB4D2'
