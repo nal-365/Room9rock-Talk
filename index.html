@@ -2204,6 +2204,10 @@
 
   function normItem(x) {
     if (!x || !x.id) return null;
+    var legacy = !!ST_OLD[x.st];
+    var up = Number(x.up) || Number(x.at) || 0;
+    // 옛 이름(대기·진행중·막힘)은 새 이름으로 고쳐서 저장되도록 시각을 당긴다
+    if (legacy) up = Math.max(up, Date.now());
     return {
       id: String(x.id),
       t: String(x.t == null ? '' : x.t).slice(0, 80),
@@ -2211,7 +2215,7 @@
       due: String(x.due == null ? '' : x.due).slice(0, 24),
       st: STATUS.indexOf(x.st) >= 0 ? x.st : (ST_OLD[x.st] || '기획'),
       at: Number(x.at) || 0,
-      up: Number(x.up) || Number(x.at) || 0,
+      up: up,
       del: !!x.del
     };
   }
