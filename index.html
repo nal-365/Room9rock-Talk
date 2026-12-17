@@ -115,7 +115,7 @@
   .tool.icon{padding:7px 9px;font-size:13px}
 
   .statusbar{
-    display:flex;align-items:center;gap:7px;flex-wrap:nowrap;overflow:hidden;
+    display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;overflow:visible;
     margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);min-width:0;
     font-size:11px;color:var(--muted);font-weight:700;
   }
@@ -131,6 +131,30 @@
   .sy.local .dot{background:#E0A33C;box-shadow:0 0 0 3px rgba(224,163,60,.14)}
   .sb-item{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sb-item b{color:#3F5E96;font-weight:800}
+
+  /* ── 접속 현황 ─────────────────────────────── */
+  .presence{
+    display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;
+    margin-left:auto;flex:0 1 auto;
+  }
+  .p-lab{
+    display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+    font-size:10.5px;font-weight:900;color:#1F7A50;letter-spacing:.01em;white-space:nowrap;
+  }
+  .p-lab::before{
+    content:"";width:6px;height:6px;border-radius:50%;flex:0 0 auto;
+    background:var(--ok);box-shadow:0 0 0 3px rgba(46,158,107,.16);
+  }
+  .p-badge{
+    display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+    border:1px solid var(--s-ring,#C9DBFF);background:var(--s-soft,#EBF2FF);
+    color:var(--s-ink,#2F5BD0);border-radius:999px;padding:1px 8px 1px 6px;
+    font-size:10.5px;font-weight:900;line-height:1.5;white-space:nowrap;
+  }
+  .p-badge .p-dot{
+    width:6px;height:6px;border-radius:50%;flex:0 0 auto;
+    background:var(--ok);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(46,158,107,.22);
+  }
 
   /* ── 대화 영역 ─────────────────────────────── */
   .chatwrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
@@ -396,6 +420,7 @@
     .send{padding:0 13px;height:36px}
     .hint{display:none}
     .filterbar{padding:5px 10px;font-size:11px}
+    .presence{flex:1 1 100%;margin-left:0;padding-top:1px}
   }
   @media (max-width:400px){
     .chiprow{gap:4px}
@@ -441,6 +466,7 @@
       <span class="sb-item" id="roomMeta">기획</span>
       <span class="sep" id="asSep" aria-hidden="true" hidden>·</span>
       <span class="sb-item" id="asMeta" hidden>새날로 쓰는 중</span>
+      <span class="presence" id="presence" role="status" aria-live="polite" hidden></span>
     </div>
   </header>
 
@@ -586,6 +612,9 @@
   var KEY = 'bgs.talk.v1';
   var FBDENY_KEY = 'bgs.talk.fbdenied';
   var UNLOCK_KEY = 'bgs.talk.unlocked';
+  var PRESENCE_KEY = 'bgs.talk.presence.v1';
+  var PRESENCE_TTL = 45000;
+  var PRESENCE_EVERY = 20000;
 
   /* ══════════ 작은 도구들 ══════════ */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -635,6 +664,8 @@
   var currentRoomId = null;
   var unlocked = [];
   var chat, chatIn, input, sendBtn;
+  // 접속 현황 — 이 화면을 열고 있는 동안 20초마다 내 흔적을 남긴다
+  var presence = { cid: uid(), remote: {}, local: {}, timer: null, unsub: null, myDocId: null, myLocalId: null, pruned: {} };
 
   function loadLocal() {
     try {
@@ -844,6 +875,7 @@
     if (isAi) $('#asMeta').innerHTML = '<b style="color:' + (SENDERS[state.as] ? SENDERS[state.as].c : '#3F5E96') + '">' + esc(state.as) + '</b>로 쓰는 중';
     $('#btnCall').setAttribute('aria-pressed', state.filter ? 'true' : 'false');
     $('#hintRight').textContent = state.filter ? '@호출 켜짐' : '';
+    renderPresence();
   }
 
   function renderAll() {
@@ -878,6 +910,7 @@
     renderAll();
     if (!fromUrl) syncURL();
     openRoomRemote();
+    presenceBeat();
     if (!isLocked(target) && !isCoarse()) setTimeout(function () { input.focus(); }, 30);
   }
 
@@ -1179,7 +1212,9 @@
   function fbStop() {
     try { if (fb.unsubMsg) fb.unsubMsg(); } catch (e) {}
     try { if (fb.unsubRooms) fb.unsubRooms(); } catch (e) {}
+    try { if (presence.unsub) presence.unsub(); } catch (e) {}
     fb.unsubMsg = null; fb.unsubRooms = null; fb.ready = false;
+    presence.unsub = null; presence.remote = {};
   }
 
   function fbDenied() {
@@ -1213,6 +1248,7 @@
       state.rooms.forEach(function (r) { if (!r.base) pushRoom(r); });
       openRoomRemote();
       renderStatus();
+      presenceBeat();
     });
   }
 
@@ -1282,6 +1318,154 @@
       ? '방 주소는 <b>?room=방이름&amp;as=이름</b> 형태예요. 같은 주소를 다른 기기에서 열면 같은 대화를 봐요.'
       : '저장 경로 <b>rooms/talk/rooms/{방}/messages</b>에 대한 Firestore 규칙이 열려 있지 않아 이 기기에 저장 중이에요. 규칙을 열면 다음 접속부터 실시간으로 바뀌어요.';
     $('#infoModal').hidden = false;
+  }
+
+  /* ══════════ 접속 현황 (Presence) ══════════ */
+  function presenceCol() {
+    return fb.db.collection('rooms').doc('talk').collection('presence');
+  }
+  function presenceDocId(rid, sender) { return rid + '__' + sender; }
+
+  function presenceLoadLocal() {
+    try {
+      var d = JSON.parse(localStorage.getItem(PRESENCE_KEY) || '{}');
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+  function presenceSaveLocal(map) {
+    presence.local = map || {};
+    try { localStorage.setItem(PRESENCE_KEY, JSON.stringify(presence.local)); } catch (e) {}
+  }
+  function presenceLocalRemove(id) {
+    var map = presenceLoadLocal();
+    if (map[id]) { delete map[id]; presenceSaveLocal(map); }
+  }
+
+  // 지금 이 방에 '접속중'으로 보일 사람 — PEOPLE 순서대로
+  function presenceNames() {
+    var rid = currentRoomId, now = Date.now();
+    var live = {};
+    function add(p) {
+      if (!p || p.room !== rid) return;
+      if (PEOPLE.indexOf(p.sender) < 0) return;
+      if (!((now - (Number(p.lastSeen) || 0)) <= PRESENCE_TTL)) return;
+      live[p.sender] = true;
+    }
+    if (fb.ready && fb.db) {
+      Object.keys(presence.remote).forEach(function (k) { add(presence.remote[k]); });
+    } else {
+      Object.keys(presence.local).forEach(function (k) { add(presence.local[k]); });
+    }
+    // 이 화면을 열고 있는 사람은 바로 '접속중'으로 — 원격 반영을 기다리지 않는다
+    if (PEOPLE.indexOf(state.as) >= 0) live[state.as] = true;
+    return PEOPLE.filter(function (n) { return live[n]; });
+  }
+
+  function renderPresence() {
+    var el = $('#presence');
+    if (!el) return;
+    var names = presenceNames();
+    if (!names.length) { el.hidden = true; el.innerHTML = ''; return; }
+    var html = '<span class="p-lab">접속중</span>';
+    names.forEach(function (n) {
+      html += '<span class="p-badge" style="' + senderVars(n) + '" title="' + esc(n) + ' · 이 방에 접속 중">' +
+        '<span class="p-dot" aria-hidden="true"></span>' + esc(n) + '</span>';
+    });
+    el.hidden = false;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  function presenceWriteRemote(id, r) {
+    if (!fb.ready || !fb.db) return;
+    try {
+      presenceCol().doc(id).set({
+        sender: state.as, room: r.id, roomName: r.name,
+        lastSeen: Date.now(), cid: presence.cid
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function presenceDeleteRemote(id) {
+    if (!id) return;
+    if (fb.ready && fb.db) {
+      try { presenceCol().doc(id).delete().catch(function () {}); } catch (e) {}
+    }
+    // 탭이 닫히는 순간에도 지워지도록 keepalive 요청을 한 번 더 보낸다
+    try {
+      if (window.fetch) {
+        var url = 'https://firestore.googleapis.com/v1/projects/' + FB_CONFIG.projectId +
+          '/databases/(default)/documents/rooms/talk/presence/' + encodeURIComponent(id) +
+          '?key=' + FB_CONFIG.apiKey;
+        fetch(url, { method: 'DELETE', keepalive: true }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function presenceWatch() {
+    if (!fb.ready || !fb.db || presence.unsub) return;
+    try {
+      presence.unsub = presenceCol().onSnapshot(function (snap) {
+        var map = {}, now = Date.now();
+        snap.forEach(function (doc) {
+          var d = doc.data() || {};
+          var p = {
+            sender: String(d.sender || ''), room: String(d.room || ''),
+            roomName: String(d.roomName || ''), lastSeen: Number(d.lastSeen) || 0, cid: String(d.cid || '')
+          };
+          map[doc.id] = p;
+          // 10분 넘게 남은 유령 접속 기록은 조용히 치운다
+          if (now - p.lastSeen > 600000 && p.cid !== presence.cid && !presence.pruned[doc.id]) {
+            presence.pruned[doc.id] = true;
+            try { doc.ref.delete().catch(function () {}); } catch (e) {}
+          }
+        });
+        presence.remote = map;
+        renderPresence();
+      }, function () { /* 접속 현황만 못 읽으면 화면에는 내 접속만 보여 준다 */ });
+    } catch (e) {}
+  }
+
+  function presenceBeat() {
+    var r = room();
+    if (!r) return;
+    var id = presenceDocId(r.id, state.as);
+    if (fb.ready && fb.db) {
+      if (presence.myLocalId) { presenceLocalRemove(presence.myLocalId); presence.myLocalId = null; }
+      if (presence.myDocId && presence.myDocId !== id) presenceDeleteRemote(presence.myDocId);
+      presence.myDocId = id;
+      presenceWatch();
+      presenceWriteRemote(id, r);
+    } else {
+      if (presence.myDocId) { presenceDeleteRemote(presence.myDocId); presence.myDocId = null; }
+      var map = presenceLoadLocal();
+      Object.keys(map).forEach(function (k) {
+        var p = map[k];
+        if (!p || (p.cid === presence.cid && k !== id) || (Date.now() - (Number(p.lastSeen) || 0)) > 300000) delete map[k];
+      });
+      map[id] = {
+        sender: state.as, room: r.id, roomName: r.name, lastSeen: Date.now(), cid: presence.cid
+      };
+      presence.myLocalId = id;
+      presenceSaveLocal(map);
+    }
+    renderPresence();
+  }
+
+  function presenceStart() {
+    if (!presence.timer) presence.timer = setInterval(presenceBeat, PRESENCE_EVERY);
+    presenceBeat();
+  }
+
+  function presenceLeave() {
+    if (presence.timer) { clearInterval(presence.timer); presence.timer = null; }
+    if (presence.myDocId) {
+      presenceDeleteRemote(presence.myDocId);
+      presence.myDocId = null;
+    }
+    if (presence.myLocalId) {
+      presenceLocalRemove(presence.myLocalId);
+      presence.myLocalId = null;
+    }
   }
 
   /* ══════════ 이벤트 ══════════ */
@@ -1376,11 +1560,21 @@
         renderTabs(); renderStatus(); renderChat();
       }
     });
+    window.addEventListener('storage', function (e) {
+      if (e.key !== PRESENCE_KEY) return;
+      presence.local = presenceLoadLocal();
+      renderPresence();
+    });
 
     window.addEventListener('resize', function () { autoGrow(); });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && !fb.ready && fb.db && !fb.denied) openRoomRemote();
+      if (!document.hidden) presenceBeat();
     });
+    // 탭을 닫거나 다른 곳으로 옮길 때 내 접속 흔적을 지운다
+    window.addEventListener('pagehide', presenceLeave);
+    window.addEventListener('beforeunload', presenceLeave);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) presenceStart(); });
   }
 
   /* ══════════ 시작 ══════════ */
@@ -1429,6 +1623,8 @@
     if (!isLocked(room()) && !isCoarse()) input.focus();
     connectRemote();
     renderStatus();
+    presence.local = presenceLoadLocal();
+    presenceStart();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
