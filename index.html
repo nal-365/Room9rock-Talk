@@ -632,12 +632,49 @@
     font-size:9.5px;font-weight:900;color:#C0CDE0;border:1px solid transparent;
   }
   .dk-x:hover{background:#FDECEC;color:#B4433B;border-color:#F3C9C4}
+  /* 상시(반복·고정 역할) ↔ 체크(완료할 일) 구분 */
+  .dk-sec{display:flex;align-items:center;gap:5px;min-width:0;margin:8px 1px 0}
+  .dk-sec-l{flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:.02em;white-space:nowrap;color:#7C8EAD}
+  .dk-sec-n{flex:0 0 auto;font-size:9.5px;font-weight:900;font-variant-numeric:tabular-nums;color:#A9BBD8}
+  .dk-sec::after{content:"";flex:1 1 auto;height:0;border-top:1px dashed var(--line)}
+  .dk-sec.a .dk-sec-l{color:var(--blue-ink)}
+  .dk-sec.a .dk-sec-n{color:#7FA4E8}
+  .dk-sec.a::after{border-top-color:#CFDFFA}
+  .dk-list + .dk-list{margin-top:4px}
+  .dk-alw{
+    display:flex;align-items:flex-start;gap:6px;min-width:0;
+    border:1px dashed #CFDFFA;border-radius:10px;background:#F7FAFF;padding:4px 5px;
+  }
+  .dk-kb{
+    flex:0 0 auto;display:inline-grid;place-items:center;height:17px;margin-top:1px;padding:0 5px;
+    border:1px dashed var(--line-strong);border-radius:999px;background:#fff;color:#93A4C0;
+    font-family:inherit;font-size:9px;font-weight:900;line-height:1;white-space:nowrap;
+    transition:background .12s,border-color .12s,color .12s,transform .12s;
+  }
+  .dk-kb:active{transform:scale(.94)}
+  .dk-kb[data-k="always"]{border-color:#BCD3F6;background:var(--blue-soft);color:var(--blue-ink)}
+  .dk-kb[data-k="always"]:hover{background:#DEEAFF}
+  .dk-kb[data-k="check"]:hover{border-color:#BCD3F6;color:var(--blue-ink);background:#F7FAFF}
+  .dk-item .dk-kb{margin-top:2px}
+  .dk-alw .dk-t{color:var(--text)}
+  .dk-kseg{
+    flex:0 0 auto;display:inline-flex;align-items:center;padding:1px;
+    border:1px dashed var(--line-strong);border-radius:999px;background:#FBFDFF;
+  }
+  .dk-ks{
+    flex:0 0 auto;border:none;border-radius:999px;background:transparent;color:#93A4C0;
+    padding:2px 5px;font-family:inherit;font-size:9.5px;font-weight:900;line-height:1.5;white-space:nowrap;
+    transition:background .12s,color .12s;
+  }
+  .dk-ks[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(74,125,255,.22)}
+  .dk-ks[data-v="always"][aria-pressed="true"]{background:var(--blue-soft);color:var(--blue-ink);box-shadow:inset 0 0 0 1px #BCD3F6}
   .dk-empty{
     margin-top:7px;padding:7px 8px;text-align:center;
     border:1px dashed var(--line);border-radius:10px;background:#FBFDFF;
     font-size:11px;font-weight:700;color:#A9BBD8;
   }
   .dk-add{display:flex;align-items:center;gap:4px;margin-top:7px;min-width:0}
+  .dk-add .dk-in{min-width:0}
   .dk-in{
     flex:1 1 auto;min-width:0;border:1px dashed var(--line-strong);border-radius:9px;background:#fff;
     padding:4px 8px;font-size:11.5px;font-weight:700;color:var(--text);font-family:inherit;line-height:1.6;
@@ -666,7 +703,7 @@
     .dk-foot{padding:5px 10px}
   }
 
-  /* ── 📊 대시보드 아래 — 🧊 플랫폼 얼음·땡 · ☑️ 공통 체크리스트 ── */
+  /* ── 📊 대시보드 아래 — 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 ── */
   .dk-extras{display:flex;flex-direction:column;gap:9px;margin-top:10px}
   .ex-card{
     min-width:0;display:flex;flex-direction:column;
@@ -732,24 +769,38 @@
   }
   .ex-memo::placeholder{color:#AFC0D8;font-weight:700}
   .ex-memo:focus{outline:none;background:var(--blue-soft);border-bottom-style:solid;border-bottom-color:#BCD3F6;border-radius:5px 5px 0 0}
-  .ex-ck{
-    display:flex;align-items:flex-start;gap:6px;min-width:0;
-    border:1px dashed var(--line);border-radius:10px;background:#FCFDFF;padding:4px 5px;
-  }
-  .ex-ck[data-done="1"]{border-color:#D8EFE3;background:#F7FCF9}
-  .ex-cb{
-    flex:0 0 auto;width:17px;height:17px;margin-top:1px;border-radius:5px;display:grid;place-items:center;
-    border:1px solid var(--line-strong);background:#fff;color:transparent;font-size:10px;font-weight:900;line-height:1;
-    transition:background .12s,border-color .12s,color .12s,transform .12s;
-  }
-  .ex-cb:active{transform:scale(.94)}
-  .ex-cb[aria-pressed="true"]{background:#2E9E6B;border-color:#2E9E6B;color:#fff}
   .ex-t{
-    flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;line-height:1.5;color:var(--text);
+    display:block;min-width:0;font-size:12px;font-weight:700;line-height:1.5;color:var(--text);
     overflow-wrap:anywhere;word-break:break-word;padding-top:1px;
+    transition:color .12s;
   }
-  /* 완료는 체크 + 은은한 연초록만 — 취소선은 쓰지 않는다(사용자 규칙) */
-  .ex-ck[data-done="1"] .ex-t{color:#93A4C0}
+  /* 📌 운영 원칙 · 공지 — 번호 매긴 카드 목록 (체크박스·완료 카운트 없음) */
+  .ex-rule{
+    display:flex;align-items:flex-start;gap:7px;min-width:0;
+    border:1px dashed var(--line);border-radius:10px;background:#FCFDFF;padding:5px 6px;
+  }
+  .ex-rule:hover{border-color:#BCD3F6;background:#FAFCFF}
+  .ex-rno{
+    flex:0 0 auto;width:18px;height:18px;margin-top:2px;border-radius:50%;display:grid;place-items:center;
+    font-size:9.5px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+    background:var(--blue-soft);color:var(--blue-ink);border:1px solid #CFDFFA;
+  }
+  .ex-rtb{
+    flex:1 1 auto;min-width:0;display:block;text-align:left;background:transparent;border:none;padding:1px 0;
+    font-family:inherit;cursor:text;
+  }
+  .ex-rtb:hover .ex-t{color:var(--blue-ink)}
+  .ex-rin{
+    flex:1 1 auto;min-width:0;border:1px dashed #BCD3F6;border-radius:8px;background:var(--blue-soft);
+    padding:2px 7px;font-family:inherit;font-size:12px;font-weight:700;color:var(--text);line-height:1.55;
+  }
+  .ex-rin:focus{outline:none;border-style:solid}
+  .ex-rsave{
+    flex:0 0 auto;border:1px dashed #BCD3F6;background:var(--blue-soft);color:var(--blue-ink);
+    border-radius:8px;padding:3px 7px;font-family:inherit;font-size:10.5px;font-weight:900;white-space:nowrap;
+  }
+  .ex-rsave:hover{background:#DEEAFF}
+  .ex-sum.rule{border-color:#CFDFFA;background:var(--blue-soft);color:var(--blue-ink)}
   @media (max-width:520px){
     .dk-extras{gap:8px;margin-top:8px}
     .ex-catgrid{margin-top:7px}
@@ -933,7 +984,7 @@
       <div class="dk-body">
         <div class="dk-grid" id="dkGrid"></div>
 
-        <!-- 🧊 플랫폼 얼음·땡 · ☑️ 공통 체크리스트 (AI 4인 카드 아래) -->
+        <!-- 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 (AI 4인 카드 아래) -->
         <div class="dk-extras" id="dkExtras">
           <section aria-label="플랫폼 얼음 · 땡">
             <div class="ex-sec">
@@ -944,16 +995,16 @@
             <div class="dk-grid ex-catgrid" id="exCatGrid"></div>
           </section>
 
-          <section aria-label="공통 체크리스트">
+          <section aria-label="운영 원칙 · 공지">
             <div class="ex-sec">
-              <span class="ex-h">☑️ 공통 체크리스트</span>
+              <span class="ex-h">📌 운영 원칙 · 공지</span>
               <span class="ex-sums" id="exCkSum"></span>
             </div>
             <div class="ex-card">
-              <ul class="ex-list" id="exCkList"></ul>
+              <ul class="ex-list ex-rules" id="exCkList"></ul>
               <form class="dk-add" id="exCkForm" data-xform="ck">
-                <input class="dk-in" id="exCkIn" data-xin="ck" type="text" maxlength="90" autocomplete="off"
-                  placeholder="+ 체크리스트 추가" aria-label="체크리스트 항목">
+                <input class="dk-in" id="exCkIn" data-xin="ck" type="text" maxlength="140" autocomplete="off"
+                  placeholder="+ 원칙 추가" aria-label="운영 원칙·공지 추가">
                 <button class="dk-addb" type="submit">추가</button>
               </form>
             </div>
@@ -2257,6 +2308,7 @@
   var dashView = { open: false };
   var dashFb = { unsub: null, denied: false };
   var dashDrafts = {};                      // 카드별 입력 중인 글 (다시 그려도 안 잃게)
+  var dashAddKind = {};                     // 카드별 추가칸의 종류 선택 ('check' 기본 · 'always')
 
   function addDays(ms, n) { var d = new Date(ms); d.setDate(d.getDate() + n); return d.getTime(); }
   function dayStart(ms) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
@@ -2747,12 +2799,16 @@
   }
 
   /* ══════════ 대시보드 (📊) — 사람·AI별 할 일 ══════════ */
+  // kind: 'check' = 완료해야 할 일(체크박스·완료 카운트) · 'always' = 상시(반복·고정 역할, 카운트 제외)
+  // kind가 없는 기존 항목은 체크로 취급한다
   function normTask(x) {
     if (!x || !x.id) return null;
+    var kind = x.kind === 'always' ? 'always' : 'check';
     return {
       id: String(x.id),
       t: String(x.t == null ? '' : x.t).slice(0, 90),
-      done: !!x.done,
+      kind: kind,
+      done: kind === 'always' ? false : !!x.done,
       at: Number(x.at) || 0,
       up: Number(x.up) || Number(x.at) || 0,
       del: !!x.del
@@ -2877,28 +2933,53 @@
     var tot = 0, don = 0;
     var html = DASH_PEOPLE.map(function (p) {
       var list = dashLive(p);
-      var d = list.filter(function (x) { return x.done; }).length;
-      tot += list.length; don += d;
+      var always = list.filter(function (x) { return x.kind === 'always'; });   // 상시 — 카운트 제외
+      var checks = list.filter(function (x) { return x.kind !== 'always'; });   // 체크 — 완료해야 할 일
+      var d = checks.filter(function (x) { return x.done; }).length;
+      tot += checks.length; don += d;
       var s = SENDERS[p] || SHARED_P;
-      var rows = list.length
-        ? '<ul class="dk-list">' + list.map(function (x) {
-            return '<li class="dk-item" data-done="' + (x.done ? '1' : '0') + '">' +
-              '<button class="dk-ck" type="button" data-dtog="' + esc(x.id) + '" aria-pressed="' + (x.done ? 'true' : 'false') + '" ' +
-                'aria-label="' + esc(x.t) + ' 완료 표시" title="완료 체크">✓</button>' +
+      var rows = '';
+      if (always.length) {
+        rows += '<div class="dk-sec a"><span class="dk-sec-l">상시</span><span class="dk-sec-n">' + always.length + '</span></div>' +
+          '<ul class="dk-list dk-alw-list">' + always.map(function (x) {
+            return '<li class="dk-alw" data-kind="always">' +
+              '<button class="dk-kb" type="button" data-dkind="' + esc(x.id) + '" data-k="always" ' +
+                'aria-label="' + esc(x.t) + ' — 상시, 눌러서 체크로 바꾸기" title="상시 — 눌러서 체크로 바꾸기">상시</button>' +
               '<span class="dk-t">' + esc(x.t) + '</span>' +
               '<button class="dk-x" type="button" data-ddel="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 삭제" title="삭제">✕</button>' +
             '</li>';
-          }).join('') + '</ul>'
-        : '<div class="dk-empty">아직 할 일이 없어요</div>';
+          }).join('') + '</ul>';
+      }
+      if (checks.length) {
+        if (always.length) rows += '<div class="dk-sec"><span class="dk-sec-l">체크</span><span class="dk-sec-n">' + checks.length + '</span></div>';
+        rows += '<ul class="dk-list">' + checks.map(function (x) {
+            return '<li class="dk-item" data-kind="check" data-done="' + (x.done ? '1' : '0') + '">' +
+              '<button class="dk-ck" type="button" data-dtog="' + esc(x.id) + '" aria-pressed="' + (x.done ? 'true' : 'false') + '" ' +
+                'aria-label="' + esc(x.t) + ' 완료 표시" title="완료 체크">✓</button>' +
+              '<span class="dk-t">' + esc(x.t) + '</span>' +
+              '<button class="dk-kb" type="button" data-dkind="' + esc(x.id) + '" data-k="check" ' +
+                'aria-label="' + esc(x.t) + ' — 체크, 눌러서 상시로 바꾸기" title="체크 — 눌러서 상시로 바꾸기">체크</button>' +
+              '<button class="dk-x" type="button" data-ddel="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 삭제" title="삭제">✕</button>' +
+            '</li>';
+          }).join('') + '</ul>';
+      }
+      if (!list.length) rows = '<div class="dk-empty">아직 할 일이 없어요</div>';
+      var ak = dashAddKind[p] === 'always' ? 'always' : 'check';
       return '<article class="dk-card" data-p="' + esc(p) + '" style="' + whoVars(p) + '">' +
         '<div class="dk-head">' +
           '<span class="dk-mark" aria-hidden="true">' + esc(s.mark || p.charAt(0)) + '</span>' +
           '<span class="dk-name">' + esc(p) + '</span>' +
           '<span class="dk-dot' + (online[p] ? ' on' : '') + '" title="' + (online[p] ? p + ' · 접속중' : p + ' · 떠 있음') + '"></span>' +
-          '<span class="dk-count' + (list.length && d === list.length ? ' full' : '') + '">완료 ' + d + ' / ' + list.length + '</span>' +
+          '<span class="dk-count' + (checks.length && d === checks.length ? ' full' : '') + '" title="체크(완료할 일) 기준">완료 ' + d + ' / ' + checks.length + '</span>' +
         '</div>' +
         rows +
         '<form class="dk-add" data-dform="' + esc(p) + '">' +
+          '<div class="dk-kseg" role="group" aria-label="추가할 종류">' +
+            '<button class="dk-ks" type="button" data-daddkind="' + esc(p) + '" data-v="always" aria-pressed="' + (ak === 'always' ? 'true' : 'false') + '" ' +
+              'title="상시 — 반복·고정 역할(완료 카운트 제외)">상시</button>' +
+            '<button class="dk-ks" type="button" data-daddkind="' + esc(p) + '" data-v="check" aria-pressed="' + (ak === 'check' ? 'true' : 'false') + '" ' +
+              'title="체크 — 완료해야 할 일">체크</button>' +
+          '</div>' +
           '<input class="dk-in" type="text" data-din="' + esc(p) + '" maxlength="90" autocomplete="off" ' +
             'value="' + esc(dashDrafts[p] || '') + '" placeholder="+ 할 일 추가" aria-label="' + esc(p) + ' 할 일 추가">' +
           '<button class="dk-addb" type="submit">추가</button>' +
@@ -2914,7 +2995,7 @@
     }
   }
 
-  function addTask(p, text) {
+  function addTask(p, text, kind) {
     if (DASH_PEOPLE.indexOf(p) < 0) return;
     var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     if (!t) {
@@ -2925,9 +3006,11 @@
     var now = Date.now();
     dashAll(p).push({
       id: 'k' + now.toString(36) + Math.random().toString(36).slice(2, 5),
-      t: t.slice(0, 90), done: false, at: now, up: now, del: false
+      t: t.slice(0, 90), kind: kind === 'always' ? 'always' : 'check',
+      done: false, at: now, up: now, del: false
     });
     dashDrafts[p] = '';
+    dashAddKind[p] = 'check';      // 다음 입력은 기본값 체크로
     saveDash();
     pushDash();
     renderDash();
@@ -2937,11 +3020,23 @@
   function toggleTask(p, id) {
     var x = findTask(p, id);
     if (!x) return;
+    if (x.kind === 'always') return;      // 상시는 완료 체크 대상이 아니다
     x.done = !x.done;
     x.up = Date.now();
     saveDash();
     pushDash();
     renderDash();
+  }
+  function toggleKind(p, id) {
+    var x = findTask(p, id);
+    if (!x) return;
+    x.kind = x.kind === 'always' ? 'check' : 'always';
+    x.done = false;
+    x.up = Date.now();
+    saveDash();
+    pushDash();
+    renderDash();
+    toast(x.kind === 'always' ? '상시로 바꿨어요 — 완료 카운트에서 빠져요' : '체크로 바꿨어요 — 완료할 일로 들어와요');
   }
   function delTask(p, id) {
     var x = findTask(p, id);
@@ -2968,12 +3063,21 @@
     var tot = 0, don = 0;
     DASH_PEOPLE.forEach(function (p, i) {
       var list = dashLive(p);
-      var d = list.filter(function (x) { return x.done; }).length;
-      tot += list.length; don += d;
+      var always = list.filter(function (x) { return x.kind === 'always'; });
+      var checks = list.filter(function (x) { return x.kind !== 'always'; });
+      var d = checks.filter(function (x) { return x.done; }).length;
+      tot += checks.length; don += d;
       if (i) lines.push('');
-      lines.push('[' + p + '] 완료 ' + d + ' / ' + list.length);
+      lines.push('[' + p + '] 완료 ' + d + ' / ' + checks.length);
       if (!list.length) lines.push('· (비어 있음)');
-      list.forEach(function (x) { lines.push((x.done ? '☑ ' : '☐ ') + x.t); });
+      if (always.length) {
+        lines.push('상시');
+        always.forEach(function (x) { lines.push('· ' + x.t); });
+      }
+      if (checks.length) {
+        if (always.length) lines.push('체크');
+        checks.forEach(function (x) { lines.push((x.done ? '☑ ' : '☐ ') + x.t); });
+      }
     });
     lines.push('─'.repeat(18));
     lines.push('완료 ' + don + ' / 전체 ' + tot);
@@ -3004,16 +3108,17 @@
   }
   function toggleDash() { if (dashView.open) closeDash(); else openDash(); }
 
-  /* ══════════ 대시보드 확장 — 🧊 플랫폼 얼음·땡 · ☑️ 공통 체크리스트 ══════════ */
+  /* ══════════ 대시보드 확장 — 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 ══════════ */
   var EXT_KEY = 'bgs.talk.dashboard_extras.v1';
   var EX_CATS = ['이모티콘', 'SNS', '콘텐츠', '스토어'];   // 플랫폼 큰 분류 4개 (위 4인 카드와 같은 4열)
   var EX_CAT_DOT = {
     '이모티콘': '#4A7DFF', 'SNS': '#0E9AA7', '콘텐츠': '#E8873A',
     '스토어': '#8B5CF6', '기타': '#9FB4D2'
   };
-  var extras = { v: 1, platforms: [], checklist: [] };   // platforms: [{id,n,cat,s:'ice'|'hot',m,at,up,del}] · checklist: [{id,t,done,at,up,del}]
-  var exDrafts = { plat: {}, ck: '' };                    // 분류별 추가칸 글 · 체크리스트 추가칸 글 (다시 그려도 안 잃게)
+  var extras = { v: 1, platforms: [], checklist: [] };   // platforms: [{id,n,cat,s:'ice'|'hot',m,at,up,del}] · checklist(= 📌 운영 원칙·공지, 저장 필드 호환 유지): [{id,t,at,up,del}]
+  var exDrafts = { plat: {}, ck: '' };                    // 분류별 추가칸 글 · 운영 원칙 추가칸 글 (다시 그려도 안 잃게)
   var exMemos = {};                                       // 메모 입력 중인 값 (id → 글)
+  var exRuleEdit = null;                                  // 운영 원칙 한 줄 수정 중 {id, text}
   var extFb = { unsub: null, denied: false };
 
   function normPlat(x) {
@@ -3033,8 +3138,7 @@
     if (!x || !x.id) return null;
     return {
       id: String(x.id),
-      t: String(x.t == null ? '' : x.t).slice(0, 90),
-      done: !!x.done,
+      t: String(x.t == null ? '' : x.t).slice(0, 140),
       at: Number(x.at) || 0,
       up: Number(x.up) || Number(x.at) || 0,
       del: !!x.del
@@ -3064,7 +3168,9 @@
       var d = JSON.parse(raw);
       if (!d || typeof d !== 'object') return;
       if (Array.isArray(d.platforms)) extras.platforms = mergeList(d.platforms, [], normPlat);
-      if (Array.isArray(d.checklist)) extras.checklist = mergeList(d.checklist, [], normCheck);
+      // 운영 원칙은 저장 필드 checklist를 그대로 쓰고, 새 이름 rules도 읽어 준다
+      var ckArr = Array.isArray(d.checklist) ? d.checklist : (Array.isArray(d.rules) ? d.rules : null);
+      if (ckArr) extras.checklist = mergeList(ckArr, [], normCheck);
     } catch (e) {}
   }
   function saveExtras() {
@@ -3074,13 +3180,13 @@
         platforms: pruneTomb(extras.platforms),
         checklist: pruneTomb(extras.checklist)
       }));
-    } catch (e) { toast('저장 공간이 부족해 플랫폼·체크리스트를 저장하지 못했어요'); }
+    } catch (e) { toast('저장 공간이 부족해 플랫폼·운영 원칙을 저장하지 못했어요'); }
   }
 
   function extRemote() { return !!(fb.ready && fb.db && !extFb.denied); }
   function extRef() { return fb.db.collection('rooms').doc('talk').collection('dashboard').doc('extras'); }
   function platDoc(x) { return { id: x.id, n: x.n, cat: x.cat || '기타', s: x.s, m: x.m, at: x.at, up: x.up, del: !!x.del }; }
-  function checkDoc(x) { return { id: x.id, t: x.t, done: !!x.done, at: x.at, up: x.up, del: !!x.del }; }
+  function checkDoc(x) { return { id: x.id, t: x.t, at: x.at, up: x.up, del: !!x.del }; }
   function pushExtras() {
     if (!extRemote()) return;
     try {
@@ -3106,7 +3212,7 @@
       extFb.unsub = extRef().onSnapshot(function (snap) {
         var d = snapExists(snap) ? (snap.data() || {}) : {};
         var rp = Array.isArray(d.platforms) ? d.platforms : [];
-        var rc = Array.isArray(d.checklist) ? d.checklist : [];
+        var rc = Array.isArray(d.checklist) ? d.checklist : (Array.isArray(d.rules) ? d.rules : []);
         extras.platforms = mergeList(extras.platforms, rp, normPlat);
         extras.checklist = mergeList(extras.checklist, rc, normCheck);
         saveExtras();
@@ -3138,8 +3244,8 @@
     // 입력 중이던 칸(메모·추가칸)은 다시 그려도 커서와 글을 되돌려 놓는다
     var ae = document.activeElement, focusKey = null, caret = null;
     if (ae && ae.getAttribute) {
-      var mid = ae.getAttribute('data-xmemo'), kin = ae.getAttribute('data-xin');
-      focusKey = mid ? ('m:' + mid) : (kin ? ('i:' + kin) : null);
+      var mid = ae.getAttribute('data-xmemo'), kin = ae.getAttribute('data-xin'), lin = ae.getAttribute('data-rlin');
+      focusKey = lin ? ('r:' + lin) : mid ? ('m:' + mid) : (kin ? ('i:' + kin) : null);
       if (focusKey) { try { caret = ae.selectionStart; } catch (e) {} }
     }
 
@@ -3174,22 +3280,30 @@
       '</article>';
     }).join('');
 
-    var clist = exCkLive(), don = 0;
-    clist.forEach(function (x) { if (x.done) don++; });
+    var clist = exCkLive();
     var csum = $('#exCkSum');
-    if (csum) csum.innerHTML = '<span class="ex-sum done">완료 ' + don + ' / ' + clist.length + '</span>';
-    ck.innerHTML = clist.length ? clist.map(function (x) {
-      return '<li class="ex-ck" data-done="' + (x.done ? '1' : '0') + '" data-cid="' + esc(x.id) + '">' +
-        '<button class="ex-cb" type="button" data-ctog="' + esc(x.id) + '" aria-pressed="' + (x.done ? 'true' : 'false') + '" ' +
-          'aria-label="' + esc(x.t) + ' 완료 표시" title="완료 체크">✓</button>' +
-        '<span class="ex-t">' + esc(x.t) + '</span>' +
+    if (csum) csum.innerHTML = '<span class="ex-sum rule">원칙 ' + clist.length + '</span>';
+    ck.innerHTML = clist.length ? clist.map(function (x, i) {
+      if (exRuleEdit && exRuleEdit.id === x.id) {
+        return '<li class="ex-rule editing" data-cid="' + esc(x.id) + '">' +
+          '<span class="ex-rno" aria-hidden="true">' + (i + 1) + '</span>' +
+          '<input class="ex-rin" type="text" data-rlin="' + esc(x.id) + '" maxlength="140" autocomplete="off" ' +
+            'value="' + esc(exRuleEdit.text) + '" aria-label="' + esc(x.t) + ' 수정">' +
+          '<button class="ex-rsave" type="button" data-rlsave="' + esc(x.id) + '" title="저장">저장</button>' +
+        '</li>';
+      }
+      return '<li class="ex-rule" data-cid="' + esc(x.id) + '">' +
+        '<span class="ex-rno" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<button class="ex-rtb" type="button" data-rledit="' + esc(x.id) + '" title="눌러서 수정" aria-label="' + esc(x.t) + ' — 눌러서 수정">' +
+          '<span class="ex-t">' + esc(x.t) + '</span></button>' +
         '<button class="ex-x" type="button" data-cdel="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 삭제" title="삭제">✕</button>' +
       '</li>';
-    }).join('') : '<li class="ex-empty">아직 체크리스트가 없어요 — <b>+ 체크리스트</b>로 회의 결정사항을 모아 두세요</li>';
+    }).join('') : '<li class="ex-empty">아직 운영 원칙이 없어요 — <b>+ 원칙</b>으로 회의에서 정한 원칙을 적어 두세요</li>';
 
     if (focusKey) {
       var back = null;
       if (focusKey.charAt(0) === 'm') back = grid.querySelector('[data-xmemo="' + focusKey.slice(2).replace(/"/g, '\\"') + '"]');
+      else if (focusKey.charAt(0) === 'r') back = ck.querySelector('[data-rlin="' + focusKey.slice(2).replace(/"/g, '\\"') + '"]');
       else if (focusKey.slice(2) === 'ck') back = $('#exCkIn');
       else back = grid.querySelector('[data-xin="' + focusKey.slice(2).replace(/"/g, '\\"') + '"]');
       if (back) { try { back.focus(); if (caret != null) back.setSelectionRange(caret, caret); } catch (e) {} }
@@ -3257,7 +3371,7 @@
       toast('되돌렸어요');
     });
   }
-  function addCheck(text) {
+  function addRule(text) {
     var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     if (!t) {
       var empty = $('#exCkIn');
@@ -3266,8 +3380,8 @@
     }
     var now = Date.now();
     extras.checklist.push({
-      id: 'c' + now.toString(36) + Math.random().toString(36).slice(2, 5),
-      t: t.slice(0, 90), done: false, at: now, up: now, del: false
+      id: 'r' + now.toString(36) + Math.random().toString(36).slice(2, 5),
+      t: t.slice(0, 140), at: now, up: now, del: false
     });
     exDrafts.ck = '';
     saveExtras();
@@ -3276,24 +3390,44 @@
     var inp = $('#exCkIn');
     if (inp) inp.focus();
   }
-  function toggleCheck(id) {
+  function startRuleEdit(id) {
     var x = findCheck(id);
     if (!x) return;
-    x.done = !x.done;
-    x.up = Date.now();
-    saveExtras();
-    pushExtras();
+    exRuleEdit = { id: x.id, text: x.t };
+    renderExtras();
+    var i = $('#exCkList [data-rlin]');
+    if (i) { try { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} }
+  }
+  function saveRuleEdit(id) {
+    var x = findCheck(id);
+    if (!x || !exRuleEdit || exRuleEdit.id !== id) { exRuleEdit = null; renderExtras(); return; }
+    var t = String(exRuleEdit.text == null ? '' : exRuleEdit.text).replace(/\s+/g, ' ').trim();
+    exRuleEdit = null;
+    if (!t) { renderExtras(); toast('원칙 내용을 적어 주세요'); return; }
+    t = t.slice(0, 140);
+    if (t !== x.t) {
+      x.t = t;
+      x.up = Date.now();
+      saveExtras();
+      pushExtras();
+    }
+    renderExtras();
+    toast('운영 원칙을 고쳤어요');
+  }
+  function cancelRuleEdit() {
+    exRuleEdit = null;
     renderExtras();
   }
   function delCheck(id) {
     var x = findCheck(id);
     if (!x) return;
+    if (exRuleEdit && exRuleEdit.id === id) exRuleEdit = null;
     x.del = true;
     x.up = Date.now();
     saveExtras();
     pushExtras();
     renderExtras();
-    toast('체크리스트를 지웠어요', '되돌리기', function () {
+    toast('운영 원칙을 지웠어요', '되돌리기', function () {
       var t = findCheck(id);
       if (!t) return;
       t.del = false;
@@ -3375,6 +3509,12 @@
       var p = card ? card.getAttribute('data-p') : null;
       if (!p) return;
       var b;
+      if ((b = e.target.closest('[data-daddkind]'))) {
+        dashAddKind[p] = b.getAttribute('data-v') === 'always' ? 'always' : 'check';
+        renderDash();
+        return;
+      }
+      if ((b = e.target.closest('[data-dkind]'))) { toggleKind(p, b.getAttribute('data-dkind')); return; }
       if ((b = e.target.closest('[data-dtog]'))) { toggleTask(p, b.getAttribute('data-dtog')); return; }
       if ((b = e.target.closest('[data-ddel]'))) { delTask(p, b.getAttribute('data-ddel')); return; }
     });
@@ -3384,19 +3524,20 @@
       e.preventDefault();
       var p = f.getAttribute('data-dform');
       var inp = f.querySelector('[data-din]');
-      addTask(p, inp ? inp.value : '');
+      addTask(p, inp ? inp.value : '', dashAddKind[p]);
     });
     $('#dkGrid').addEventListener('input', function (e) {
       var i = e.target.closest('[data-din]');
       if (!i) return;
       dashDrafts[i.getAttribute('data-din')] = i.value;
     });
-    /* ── 대시보드 확장 — 플랫폼 얼음·땡 · 공통 체크리스트 ── */
+    /* ── 대시보드 확장 — 플랫폼 얼음·땡 · 운영 원칙·공지 ── */
     $('#dkExtras').addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-xtog]'))) { togglePlat(b.getAttribute('data-xtog')); return; }
       if ((b = e.target.closest('[data-xdel]'))) { delPlat(b.getAttribute('data-xdel')); return; }
-      if ((b = e.target.closest('[data-ctog]'))) { toggleCheck(b.getAttribute('data-ctog')); return; }
+      if ((b = e.target.closest('[data-rledit]'))) { startRuleEdit(b.getAttribute('data-rledit')); return; }
+      if ((b = e.target.closest('[data-rlsave]'))) { saveRuleEdit(b.getAttribute('data-rlsave')); return; }
       if ((b = e.target.closest('[data-cdel]'))) { delCheck(b.getAttribute('data-cdel')); return; }
     });
     $('#dkExtras').addEventListener('submit', function (e) {
@@ -3405,12 +3546,14 @@
       e.preventDefault();
       var kind = f.getAttribute('data-xform') || '';
       var inp = f.querySelector('[data-xin]');
-      if (kind === 'ck') addCheck(inp ? inp.value : '');
+      if (kind === 'ck') addRule(inp ? inp.value : '');
       else addPlatform(kind.indexOf('c:') === 0 ? kind.slice(2) : '', inp ? inp.value : '');
     });
     $('#dkExtras').addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      var rid = t.getAttribute('data-rlin');
+      if (rid) { if (exRuleEdit && exRuleEdit.id === rid) exRuleEdit.text = t.value; return; }
       var mid = t.getAttribute('data-xmemo');
       if (mid) { exMemos[mid] = t.value; return; }
       var kin = t.getAttribute('data-xin');
@@ -3426,7 +3569,14 @@
     });
     $('#dkExtras').addEventListener('keydown', function (e) {
       var t = e.target;
-      if (!t || !t.getAttribute || !t.getAttribute('data-xmemo')) return;
+      if (!t || !t.getAttribute) return;
+      var rid = t.getAttribute('data-rlin');
+      if (rid) {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveRuleEdit(rid); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRuleEdit(); }
+        return;
+      }
+      if (!t.getAttribute('data-xmemo')) return;
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); t.blur(); }
     });
     $('#wkClose').addEventListener('click', closeWeek);
@@ -3579,7 +3729,7 @@
       if (dashView.open) renderDash();
     });
 
-    // 같은 기기 다른 탭에서 플랫폼·체크리스트를 고쳐도 바로 반영 (로컬 폴백)
+    // 같은 기기 다른 탭에서 플랫폼·운영 원칙을 고쳐도 바로 반영 (로컬 폴백)
     window.addEventListener('storage', function (e) {
       if (e.key !== EXT_KEY) return;
       var keepP = extras.platforms, keepC = extras.checklist;
