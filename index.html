@@ -944,8 +944,9 @@
   .pr-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 9px}
   .pr-tools .btn{flex:0 0 auto}
   .pr-hint{min-width:0;font-size:11px;font-weight:700;color:#93A6C4}
-  .pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:10px;align-items:start}
-  /* 카테고리를 골라도 1열로 세로로 늘이지 않는다 — 전체 탭과 같이 가로로 여러 장 */
+  /* auto-fill — 카테고리를 골라 카드가 1~2장만 남아도 한 장이 보드 폭을 꽉 채우지 않고,
+     전체 탭과 같은 카드 폭으로 왼쪽부터 나란히 선다 (auto-fit이면 빈 칸을 접어 카드가 뚱뚱해진다) */
+  .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
   .pr-empty{
     grid-column:1/-1;border:1px dashed var(--line-strong);border-radius:14px;background:#FBFDFF;
     padding:18px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#93A4C0;
@@ -954,7 +955,6 @@
     position:relative;min-width:0;border:1px dashed var(--line-strong);border-top:3px solid var(--blue);
     border-radius:14px;background:#fff;padding:9px 10px;
     transition:opacity .12s;
-    container-type:inline-size;          /* 카드 폭에 따라 단계 목록을 가로로 펼친다 */
   }
   /* ⋮⋮ 순서 손잡이 — 마우스는 끌어서 HTML5 DnD, 터치는 포인터로 끌기 (주간표 .wk-drag와 같은 결) */
   .pr-drag{
@@ -980,7 +980,6 @@
     flex:1 1 auto;min-width:0;font-size:13px;font-weight:900;line-height:1.45;color:var(--text);
     overflow-wrap:anywhere;word-break:break-word;
   }
-  .pr-grid.focus .pr-name{font-size:14px}
   .pr-ib{
     flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;
     border:1px dashed var(--line-strong);border-radius:8px;background:#FBFDFF;color:#7C8EAD;font-size:12px;line-height:1;
@@ -1002,7 +1001,8 @@
   }
   .pr-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#8FBBFF,var(--blue));border-radius:999px;transition:width .18s}
   .pr-pct{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#5A6E92;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .pr-steps{list-style:none;margin:6px 0 0;padding:0;border-top:1px dashed var(--line)}
+  /* 단계 목록은 카드 폭과 상관없이 언제나 1열 세로 — 위에서 아래로 차곡차곡 (전체·카테고리 같은 결) */
+  .pr-steps{display:block;list-style:none;margin:6px 0 0;padding:0;border-top:1px dashed var(--line)}
   .pr-step{display:flex;align-items:flex-start;gap:5px;padding:4px 0;border-bottom:1px dashed var(--line)}
   .pr-step:last-child{border-bottom:none}
   .pr-ck{
@@ -1040,15 +1040,6 @@
   }
   .pr-x:hover{background:#FDECEC;color:#B4433B}
   .pr-step[data-editing="1"]{align-items:stretch;padding:5px 0}
-  /* 카드가 넓으면(카테고리 한 장을 크게 볼 때) 단계 목록을 데스크톱 2~3열로 — 세로로 길게 늘지 않게 */
-  @container (min-width:520px){
-    .pr-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-content:start}
-    .pr-step{align-items:flex-start}
-    .pr-step[data-editing="1"]{grid-column:1/-1}   /* 수정 폼은 카드 폭 전체로 */
-  }
-  @container (min-width:900px){
-    .pr-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
-  }
   .pr-ef{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
   .pr-ein{
     width:100%;min-width:0;border:1px solid #BCD3F6;background:#fff;border-radius:9px;
