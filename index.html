@@ -1961,6 +1961,14 @@
     if (n <= 7) return 'warm';
     return 'calm';
   }
+  // 올해 마감은 12/20, 다른 해는 27.03.01처럼
+  function ddShort(iso) {
+    var t = ddParse(iso);
+    if (t === null) return '';
+    var d = new Date(t);
+    if (d.getFullYear() === new Date().getFullYear()) return pad(d.getMonth() + 1) + '/' + pad(d.getDate());
+    return String(d.getFullYear()).slice(2) + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+  }
   function whoVars(who) {
     var s = SENDERS[who] || SHARED_P;
     return '--s-c:' + s.c + ';--s-soft:' + s.soft + ';--s-ink:' + s.ink + ';--s-ring:' + s.ring + ';';
@@ -2150,7 +2158,7 @@
         '<button class="dd-main" type="button" data-dd="' + esc(x.id) + '" title="마감 수정">' +
           '<b>' + esc(ddText(x.d)) + '</b>' +
           '<span class="dd-n">' + esc(x.n) + '</span>' +
-          '<span class="dd-date">' + esc(mdOf(ddParse(x.d))) + '</span>' +
+          '<span class="dd-date">' + esc(ddShort(x.d)) + '</span>' +
         '</button>' +
         '<button class="dd-x" type="button" data-ddx="' + esc(x.id) + '" aria-label="' + esc(x.n) + ' 삭제" title="삭제">✕</button>' +
       '</span>';
