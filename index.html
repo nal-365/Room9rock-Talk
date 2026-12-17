@@ -665,7 +665,7 @@
   var unlocked = [];
   var chat, chatIn, input, sendBtn;
   // 접속 현황 — 이 화면을 열고 있는 동안 20초마다 내 흔적을 남긴다
-  var presence = { cid: uid(), remote: {}, local: {}, timer: null, unsub: null, myDocId: null, myLocalId: null, pruned: {} };
+  var presence = { cid: uid(), remote: {}, local: {}, timer: null, unsub: null, myDocId: null, myLocalId: null, pruned: {}, lastBeat: 0 };
 
   function loadLocal() {
     try {
@@ -1421,6 +1421,8 @@
         });
         presence.remote = map;
         renderPresence();
+        // 숨긴 탭은 타이머가 느려질 수 있다 — 다른 탭의 접속 신호를 받을 때 내 흔적도 다시 남긴다
+        if (document.hidden && Date.now() - presence.lastBeat >= 15000 && presence.myDocId && map[presence.myDocId]) presenceBeat();
       }, function () { /* 접속 현황만 못 읽으면 화면에는 내 접속만 보여 준다 */ });
     } catch (e) {}
   }
@@ -1428,6 +1430,7 @@
   function presenceBeat() {
     var r = room();
     if (!r) return;
+    presence.lastBeat = Date.now();
     var id = presenceDocId(r.id, state.as);
     if (fb.ready && fb.db) {
       if (presence.myLocalId) { presenceLocalRemove(presence.myLocalId); presence.myLocalId = null; }
