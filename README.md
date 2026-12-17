@@ -104,6 +104,5 @@ python3 tests/talk_test.py      # 로컬 HTTP 서버 + Playwright
 
 1. GitHub에서 `Room9rock-Talk` 저장소 만들기 (`nal-365`)
 2. 이 폴더(`repos/talk`)를 push → Settings → Pages → `main` / root
-3. `https://nal-365.github.io/Room9rock-Talk/` 로 열림
 
 개인 대화가 쌓이는 앱이므로 저장소는 공개해도 되지만, 대화 내용은 Firestore(또는 각 기기)에만 있습니다.
