@@ -172,6 +172,8 @@
 
   /* ── 대화 영역 ─────────────────────────────── */
   .chatwrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
+  /* 대화창 기둥 — 넓은 화면에서 보드를 옆에 세울 때 왼쪽 절반이 된다 */
+  .chatcol{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;position:relative}
   .filterbar{
     flex:0 0 auto;display:flex;align-items:center;gap:8px;
     border-bottom:1px dashed var(--dash);background:#F7FAFF;
@@ -521,6 +523,17 @@
     border-radius:12px;background:#fff;padding:8px 9px;
     box-shadow:0 3px 10px rgba(58,104,190,.05);
   }
+  /* ⋮⋮ 순서 손잡이 — 마우스는 끌어서 HTML5 DnD, 터치는 포인터로 끌기 */
+  .wk-drag{
+    flex:0 0 auto;width:15px;align-self:stretch;display:grid;place-items:center;
+    color:#C3D1E6;font-size:12px;font-weight:900;line-height:1;letter-spacing:-1px;
+    cursor:grab;touch-action:none;border-radius:5px;
+  }
+  .wk-drag:hover{color:var(--blue-ink);background:var(--blue-soft)}
+  .wk-drag:active{cursor:grabbing}
+  .wk-row.dragging{opacity:.45}
+  .wk-row.drop-b{border-top:2px dashed var(--blue)}
+  .wk-row.drop-a{border-bottom:2px dashed var(--blue)}
   .wk-row[data-st="완료"]{background:#FBFDFC}
   .stt{
     flex:0 0 auto;width:56px;text-align:center;border-radius:999px;padding:3px 0;
@@ -533,11 +546,18 @@
   .stt[data-st="얼음"]{border-color:#CFE4F3;background:#EFF6FB;color:#4C7C9E}
   .stt[data-st="땡"]{border-color:#BCD3F6;background:var(--blue-soft);color:var(--blue-ink)}
   .stt[data-st="완료"]{border-color:#C6EDDA;background:#E8F7F0;color:#1F7A50}
+  .stt[data-st="일정"]{border-color:#F5D6B0;background:#FFF6E9;color:#A9690F}
   .stt[data-st="막힘"]{border-color:#F3C9C4;background:#FDECEC;color:#B4433B}
   .wk-mid{flex:1 1 auto;min-width:0}
   .wk-t{font-size:13px;font-weight:800;line-height:1.45;color:var(--text);overflow-wrap:anywhere;word-break:break-word}
   /* 완료는 글자만 살짝 흐리게 — 취소선은 쓰지 않는다(사용자 규칙) */
   .wk-row[data-st="완료"] .wk-t{color:#93A4C0}
+  /* 상세 내용 — 제목 아래 은은한 회색 한 줄(있을 때만, 최대 2줄) */
+  .wk-memo{
+    margin-top:1px;font-size:11px;font-weight:700;line-height:1.5;color:#93A6C4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    overflow-wrap:anywhere;word-break:break-word;
+  }
   .wk-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px;min-width:0}
   .wk-who{
     font-size:10px;font-weight:900;line-height:1.6;border-radius:999px;padding:0 7px;
@@ -831,6 +851,43 @@
     .stt{width:52px;font-size:10px}
   }
 
+  /* ── 좌우 분할 — 대화창 + 주간표/대시보드 나란히 (넓은 화면) ── */
+  .spliter{
+    flex:0 0 9px;align-self:stretch;position:relative;cursor:col-resize;touch-action:none;display:none;
+    background-image:linear-gradient(to bottom,var(--dash) 0 6px,transparent 6px 10px);
+    background-size:1px 10px;background-position:center top;background-repeat:repeat-y;
+  }
+  .chatwrap.split > .spliter{display:block}
+  .spliter:hover{background-color:#F1F7FF}
+  .spliter:focus-visible{outline:2px solid var(--blue-2);outline-offset:-2px}
+  .spliter::after{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:3px;height:36px;border-radius:3px;background:#E3EDFB;border:1px solid var(--line-strong);
+  }
+  .spliter:hover::after,.spliter:focus-visible::after{background:#CFDFFA;border-color:#BCD3F6}
+  body.splitting{user-select:none;cursor:col-resize}
+  .chatwrap.split{flex-direction:row}
+  .chatwrap.split > .chatcol{flex:0 0 var(--split-w,44%);max-width:64%;min-width:300px}
+  .chatwrap.split > .weekpane:not([hidden]),
+  .chatwrap.split > .dashpane:not([hidden]){
+    position:relative;inset:auto;flex:1 1 auto;min-width:0;border-top:none;
+  }
+  /* 보드가 좁아지므로 4인 카드·얼음땡 블럭은 2×2로 접는다 */
+  .chatwrap.split .dk-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:0;padding-right:0}
+  .chatwrap.split .wk-list{padding-left:12px;padding-right:12px}
+  .chatwrap.split .dk-body{padding:9px 10px}
+  .chatwrap.split .dk-h,.chatwrap.split .wk-h{font-size:13px}
+  /* 크게(전체 덮기) 보기로 돌아가는 토글은 넓은 화면에서만 */
+  @media (max-width:1023px){
+    .wk-b.mode-b{display:none}
+    .chatwrap.split{flex-direction:column}
+    .chatwrap.split > .chatcol{flex:1 1 auto;max-width:none;min-width:0}
+    .chatwrap.split > .weekpane:not([hidden]),
+    .chatwrap.split > .dashpane:not([hidden]){position:absolute;inset:0;flex:none}
+    .chatwrap.split .dk-grid{grid-template-columns:repeat(auto-fit,minmax(216px,1fr))}
+    .chatwrap.split .dk-body{padding:10px 12px}
+  }
+
   /* ── 토스트 ───────────────────────────────── */
   .toast{
     position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translate(-50%,14px);
@@ -929,18 +986,68 @@
     </div>
   </header>
 
-  <main class="chatwrap">
-    <div class="filterbar" id="filterBar" hidden>
-      <span id="filterTxt">@호출</span>
-      <span class="grow"></span>
-      <button type="button" id="filterOff">전체 보기</button>
+  <main class="chatwrap" id="chatWrap">
+    <div class="chatcol" id="chatCol">
+      <div class="filterbar" id="filterBar" hidden>
+        <span id="filterTxt">@호출</span>
+        <span class="grow"></span>
+        <button type="button" id="filterOff">전체 보기</button>
+      </div>
+
+      <div class="chat" id="chat" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="chat-in" id="chatIn"></div>
+      </div>
+
+      <div class="veil" id="lockVeil" hidden>
+        <div class="box">
+          <span class="big" aria-hidden="true">🔒</span>
+          <h3>이 방은 잠겨 있어요</h3>
+          <p>방 암호를 넣으면 대화를 볼 수 있어요.</p>
+          <div class="row">
+            <input class="inp" id="lockPw" type="password" inputmode="numeric" autocomplete="off" placeholder="방 암호">
+            <button class="btn primary" id="lockGo" type="button">열기</button>
+          </div>
+          <p id="lockErr" style="color:#B4433B" hidden>암호가 맞지 않아요.</p>
+        </div>
+      </div>
+
+      <div class="composer" id="composer">
+        <div class="composer-in">
+          <div class="replybar" id="replyBar" hidden>
+            <b>↳ 답장</b>
+            <span class="q" id="replyTxt"></span>
+            <button class="x" id="replyCancel" type="button" aria-label="답장 취소">✕</button>
+          </div>
+
+          <div class="chiprows">
+            <div class="chiprow" role="group" aria-label="멘션 삽입">
+              <span class="lab">멘션</span>
+              <span id="mentionChips" style="display:contents"></span>
+            </div>
+          </div>
+
+          <div class="inputrow">
+            <textarea id="input" rows="1" placeholder="메시지를 입력하세요…" aria-label="메시지 입력" autocomplete="off"></textarea>
+            <button class="send" id="sendBtn" type="button">전송</button>
+          </div>
+
+          <div class="hint">
+            <span>Enter 전송 · Shift+Enter 줄바꿈</span>
+            <span class="kbd" id="hintRight"></span>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- 좌우 분할 — 대화창과 보드 사이 1px 점선 경계(끌어서 폭 조절) -->
+    <div class="spliter" id="splitter" hidden role="separator" aria-orientation="vertical" aria-label="대화창과 보드 폭 조절 — 끌거나 ←/→ 키" tabindex="0"></div>
 
     <!-- 📅 주간 일정표 — 어느 방에서든 위 버튼으로 열고 닫는 패널 -->
     <section class="weekpane" id="weekPane" hidden aria-label="주간 일정표">
       <div class="wk-top">
         <div class="wk-h">📅 주간 일정표</div>
         <div class="wk-btns">
+          <button class="wk-b mode-b" id="wkMode" type="button" data-mode="split" aria-pressed="true" title="대화창을 덮고 주간표를 크게 보기">⛶ 크게</button>
           <button class="wk-b" id="wkCopy" type="button" title="주간표를 글로 복사해 채팅방에 붙여넣기">
             <span aria-hidden="true">📋</span><span class="wk-long">주간표 </span>복사
           </button>
@@ -975,6 +1082,7 @@
         <div class="dk-h">📊 대시보드</div>
         <span class="dk-sum" id="dkSum">완료 0 / 전체 0</span>
         <div class="dk-btns">
+          <button class="wk-b mode-b" id="dkMode" type="button" data-mode="split" aria-pressed="true" title="대화창을 덮고 대시보드를 크게 보기">⛶ 크게</button>
           <button class="wk-b" id="dkCopy" type="button" title="사람별 할 일을 글로 복사해 채팅방에 붙여넣기">
             <span aria-hidden="true">📋</span><span class="wk-long">할 일 </span>복사
           </button>
@@ -1013,50 +1121,6 @@
       </div>
       <div class="dk-foot"><span class="wk-note" id="dkNote">이 기기에 저장</span></div>
     </section>
-
-    <div class="chat" id="chat" role="log" aria-live="polite" aria-relevant="additions text">
-      <div class="chat-in" id="chatIn"></div>
-    </div>
-
-    <div class="veil" id="lockVeil" hidden>
-      <div class="box">
-        <span class="big" aria-hidden="true">🔒</span>
-        <h3>이 방은 잠겨 있어요</h3>
-        <p>방 암호를 넣으면 대화를 볼 수 있어요.</p>
-        <div class="row">
-          <input class="inp" id="lockPw" type="password" inputmode="numeric" autocomplete="off" placeholder="방 암호">
-          <button class="btn primary" id="lockGo" type="button">열기</button>
-        </div>
-        <p id="lockErr" style="color:#B4433B" hidden>암호가 맞지 않아요.</p>
-      </div>
-    </div>
-
-    <div class="composer" id="composer">
-      <div class="composer-in">
-        <div class="replybar" id="replyBar" hidden>
-          <b>↳ 답장</b>
-          <span class="q" id="replyTxt"></span>
-          <button class="x" id="replyCancel" type="button" aria-label="답장 취소">✕</button>
-        </div>
-
-        <div class="chiprows">
-          <div class="chiprow" role="group" aria-label="멘션 삽입">
-            <span class="lab">멘션</span>
-            <span id="mentionChips" style="display:contents"></span>
-          </div>
-        </div>
-
-        <div class="inputrow">
-          <textarea id="input" rows="1" placeholder="메시지를 입력하세요…" aria-label="메시지 입력" autocomplete="off"></textarea>
-          <button class="send" id="sendBtn" type="button">전송</button>
-        </div>
-
-        <div class="hint">
-          <span>Enter 전송 · Shift+Enter 줄바꿈</span>
-          <span class="kbd" id="hintRight"></span>
-        </div>
-      </div>
-    </div>
   </main>
 </div>
 
@@ -1152,6 +1216,10 @@
       <input class="inp" id="itTitle" maxlength="60" placeholder="예: 상세페이지 문구 다듬기" autocomplete="off">
     </div>
     <div class="fld">
+      <label for="itMemo">상세 내용 (선택)</label>
+      <input class="inp" id="itMemo" maxlength="140" placeholder="예: 32컷 중 8컷 마무리 · 참고 링크" autocomplete="off">
+    </div>
+    <div class="fld">
       <label>담당</label>
       <div class="seg" id="itWho" role="group" aria-label="담당"></div>
     </div>
@@ -1232,7 +1300,7 @@
   var SCHED_KEY = 'bgs.talk.schedule.v1';
   var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '공통'];
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-  var STATUS = ['기획', '얼음', '땡', '완료'];
+  var STATUS = ['기획', '얼음', '땡', '완료', '일정'];
   // 예전 저장값(대기·진행중·막힘)은 새 이름으로 옮겨 읽는다
   var ST_OLD = { '대기': '기획', '진행중': '땡', '막힘': '얼음' };
   var SHARED_P = { c: '#7B8CA8', soft: '#F1F5FC', ink: '#52668A', ring: '#D8E2F2' };
@@ -2384,6 +2452,8 @@
       t: String(x.t == null ? '' : x.t).slice(0, 80),
       who: WHO.indexOf(x.who) >= 0 ? x.who : '공통',
       due: String(x.due == null ? '' : x.due).slice(0, 24),
+      m: String(x.m == null ? '' : x.m).slice(0, 140),   // 상세 내용(선택) — 예전 항목엔 없으므로 빈 값
+      ord: (x.ord == null || !isFinite(Number(x.ord))) ? null : Number(x.ord),   // 손으로 바꿔 둔 순서(없으면 null)
       st: STATUS.indexOf(x.st) >= 0 ? x.st : (ST_OLD[x.st] || '기획'),
       at: Number(x.at) || 0,
       up: up,
@@ -2448,9 +2518,25 @@
       var di = DAYS.indexOf(String(it.due || '').trim().charAt(0));
       return { it: it, d: di < 0 ? 9 : di };
     }).sort(function (a, b) {
+      // 손으로 바꿔 둔 순서(ord)가 있으면 그 순서만 따르고, 한 번도 안 바꿨으면 요일 → 만든 시각
+      var ao = a.it.ord, bo = b.it.ord;
+      var aHas = (ao !== null && ao !== undefined), bHas = (bo !== null && bo !== undefined);
+      if (aHas && bHas) { if (ao !== bo) return ao - bo; }
+      else if (aHas !== bHas) return aHas ? -1 : 1;
       if (a.d !== b.d) return a.d - b.d;
       return (a.it.at || 0) - (b.it.at || 0);
     }).map(function (x) { return x.it; });
+  }
+  // 이 주에 손으로 바꾼 순서가 이미 있으면 맨 뒤 번호를 준다 (새 일정은 아래에)
+  function nextOrd(key) {
+    var max = null;
+    (sched.weeks[key] || []).forEach(function (x) {
+      if (!x || x.del || x.ord === null || x.ord === undefined) return;
+      var n = Number(x.ord);
+      if (!isFinite(n)) return;
+      if (max === null || n > max) max = n;
+    });
+    return max === null ? null : max + 10;
   }
   function schedRemote() { return !!(fb.ready && fb.db && !schedFb.denied); }
   function schedCol() { return fb.db.collection('rooms').doc('talk').collection('schedule'); }
@@ -2462,7 +2548,11 @@
   }
 
   function itemDoc(it) {
-    return { id: it.id, t: it.t, who: it.who, due: it.due, st: it.st, at: it.at, up: it.up, del: !!it.del };
+    return {
+      id: it.id, t: it.t, who: it.who, due: it.due, st: it.st,
+      m: it.m || '', ord: (it.ord == null ? null : it.ord),
+      at: it.at, up: it.up, del: !!it.del
+    };
   }
   function ddDoc(x) {
     return { id: x.id, n: x.n, d: x.d, at: x.at, up: x.up, del: !!x.del };
@@ -2585,10 +2675,13 @@
     }
     box.innerHTML = list.map(function (it) {
       return '<article class="wk-row" data-item="' + esc(it.id) + '" data-st="' + esc(it.st) + '" style="' + whoVars(it.who) + '">' +
+        '<button class="wk-drag" type="button" draggable="true" data-drag="' + esc(it.id) + '" ' +
+          'aria-label="' + esc(it.t) + ' 순서 바꾸기 — 끌어서 옮기기" title="끌어서 순서 바꾸기">⋮⋮</button>' +
         '<button class="stt" type="button" data-cyc="' + esc(it.id) + '" data-st="' + esc(it.st) + '" ' +
-          'aria-label="' + esc(it.t) + ' 상태: ' + esc(it.st) + ' — 눌러서 바꾸기" title="누르면 기획 → 얼음 → 땡 → 완료">' + esc(it.st) + '</button>' +
+          'aria-label="' + esc(it.t) + ' 상태: ' + esc(it.st) + ' — 눌러서 바꾸기" title="누르면 기획 → 얼음 → 땡 → 완료 → 일정">' + esc(it.st) + '</button>' +
         '<div class="wk-mid">' +
           '<div class="wk-t">' + esc(it.t || '(제목 없음)') + '</div>' +
+          (it.m ? '<div class="wk-memo" title="' + esc(it.m) + '">' + esc(it.m) + '</div>' : '') +
           '<div class="wk-meta"><span class="wk-who">' + esc(it.who) + '</span>' +
             (it.due ? '<span class="wk-due">' + esc(it.due) + '</span>' : '') +
           '</div>' +
@@ -2611,12 +2704,14 @@
     renderWeek();
     renderDdays();
     schedWatch();
+    applyLayout();
   }
   function closeWeek() {
     schedView.open = false;
     $('#weekPane').hidden = true;
     $('#btnWeek').setAttribute('aria-pressed', 'false');
     schedUnwatch();
+    applyLayout();
     if (!isLocked(room()) && !isCoarse()) setTimeout(function () { input.focus(); }, 20);
   }
   function toggleWeek() { if (schedView.open) closeWeek(); else openWeek(); }
@@ -2649,6 +2744,73 @@
     saveSched();
     pushWeekRemote(schedView.key);
     renderWeek();
+  }
+
+  /* ══════════ 주간 항목 순서 바꾸기 (⋮⋮ — 마우스 HTML5 DnD · 터치 포인터 DnD) ══════════ */
+  var wkDrag = { id: null, touch: null };
+
+  function clearDropHints() {
+    var rows = document.querySelectorAll('#wkList .wk-row');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove('drop-b', 'drop-a', 'dragging');
+  }
+  // 화면 좌표 아래의 행을 찾아 '그 앞/뒤'를 돌려준다 (빈 곳이면 목록 끝)
+  function dropSpotAt(x, y, dragId) {
+    var el = document.elementFromPoint(x, y);
+    var row = el && el.closest ? el.closest('#wkList .wk-row') : null;
+    if (!row) return { id: null, below: false, row: null, same: false };
+    if (row.getAttribute('data-item') === dragId) return { id: null, below: false, row: null, same: true };
+    var r = row.getBoundingClientRect();
+    return { id: row.getAttribute('data-item'), below: y > r.top + r.height / 2, row: row, same: false };
+  }
+  function wkTouchMove(e) {
+    var t = wkDrag.touch;
+    if (!t) return;
+    if (!t.active) {
+      if (Math.abs(e.clientX - t.x) < 6 && Math.abs(e.clientY - t.y) < 6) return;
+      t.active = true;
+      t.row.classList.add('dragging');
+    }
+    if (e.cancelable) e.preventDefault();
+    paintDropSpot(dropSpotAt(e.clientX, e.clientY, t.id));
+  }
+  function wkTouchEnd(e) {
+    window.removeEventListener('pointermove', wkTouchMove);
+    window.removeEventListener('pointerup', wkTouchEnd);
+    window.removeEventListener('pointercancel', wkTouchEnd);
+    var t = wkDrag.touch;
+    wkDrag.touch = null;
+    clearDropHints();
+    if (!t || !t.active) return;
+    var spot = dropSpotAt(e.clientX, e.clientY, t.id);
+    if (spot.same) return;
+    moveWeekItem(t.id, spot.id, spot.below);
+  }
+  function paintDropSpot(spot) {
+    var rows = document.querySelectorAll('#wkList .wk-row');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove('drop-b', 'drop-a');
+    if (spot && spot.row && !spot.below) spot.row.classList.add('drop-b');
+    else if (spot && spot.row && spot.below) spot.row.classList.add('drop-a');
+  }
+  function moveWeekItem(dragId, targetId, below) {
+    var key = schedView.key;
+    var list = weekLive(key).slice();
+    var from = -1, i;
+    for (i = 0; i < list.length; i++) if (list[i].id === dragId) from = i;
+    if (from < 0) return false;
+    var item = list.splice(from, 1)[0];
+    var to = list.length;
+    if (targetId) {
+      to = list.length;
+      for (i = 0; i < list.length; i++) if (list[i].id === targetId) { to = i + (below ? 1 : 0); break; }
+    }
+    list.splice(to, 0, item);
+    var now = Date.now();
+    // 화면에 보이는 순서를 그대로 번호로 확정 — 이 주는 이제 요일 자동 정렬에 흔들리지 않는다
+    list.forEach(function (it, n) { it.ord = n * 10; it.up = now; });
+    saveSched();
+    pushWeekRemote(key);
+    renderWeek();
+    return true;
   }
   function delItem(id) {
     var it = findItem(id);
@@ -2695,10 +2857,11 @@
   function openItemModal(id) {
     var it = id ? findItem(id) : null;
     schedDraft = it
-      ? { id: it.id, who: it.who, st: it.st, due: it.due, t: it.t }
-      : { id: '', who: '새날', st: '기획', due: DAYS[(new Date().getDay() + 6) % 7], t: '' };
+      ? { id: it.id, who: it.who, st: it.st, due: it.due, t: it.t, m: it.m || '' }
+      : { id: '', who: '새날', st: '기획', due: DAYS[(new Date().getDay() + 6) % 7], t: '', m: '' };
     $('#itemT').textContent = it ? '일정 수정' : '일정 추가';
     $('#itTitle').value = schedDraft.t;
+    $('#itMemo').value = schedDraft.m;
     $('#itDue').value = schedDraft.due;
     $('#itDelRow').hidden = !it;
     renderSegs();
@@ -2715,7 +2878,9 @@
       id: schedDraft.id || ('i' + now.toString(36) + Math.random().toString(36).slice(2, 5)),
       t: t.slice(0, 80), who: schedDraft.who,
       due: ($('#itDue').value || '').replace(/\s+/g, ' ').trim().slice(0, 24),
+      m: ($('#itMemo').value || '').replace(/\s+/g, ' ').trim().slice(0, 140),
       st: schedDraft.st,
+      ord: (prev && prev.ord != null) ? prev.ord : nextOrd(schedView.key),
       at: prev ? prev.at : now, up: now, del: false
     };
     upsertItem(it);
@@ -2791,6 +2956,7 @@
     } else {
       list.forEach(function (it) {
         lines.push('[' + (it.due || '기한 없음') + '] ' + it.t + ' · ' + it.who + ' · ' + it.st);
+        if (it.m) lines.push('   ↳ ' + it.m);
       });
       var done = list.filter(function (it) { return it.st === '완료'; }).length;
       lines.push('완료 ' + done + ' / ' + list.length);
@@ -3096,6 +3262,7 @@
     renderDashSync();
     dashWatch();
     extWatch();
+    applyLayout();
     if (isCoarse()) { try { $('#dashPane').scrollTop = 0; } catch (e) {} }
   }
   function closeDash() {
@@ -3104,6 +3271,7 @@
     $('#btnDash').setAttribute('aria-pressed', 'false');
     dashUnwatch();
     extUnwatch();
+    applyLayout();
     if (!isLocked(room()) && !isCoarse()) setTimeout(function () { input.focus(); }, 20);
   }
   function toggleDash() { if (dashView.open) closeDash(); else openDash(); }
@@ -3498,6 +3666,14 @@
 
     /* ── 주간 일정표 ── */
     $('#btnWeek').addEventListener('click', toggleWeek);
+    /* ── 좌우 분할(나란히 ↔ 크게) · 가운데 경계 끌어 폭 조절 ── */
+    $('#wkMode').addEventListener('click', toggleMode);
+    $('#dkMode').addEventListener('click', toggleMode);
+    $('#splitter').addEventListener('pointerdown', splitDragStart);
+    $('#splitter').addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeSplit(-2); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); nudgeSplit(2); }
+    });
     /* ── 대시보드 ── */
     $('#btnDash').addEventListener('click', toggleDash);
     $('#dkClose').addEventListener('click', closeDash);
@@ -3596,6 +3772,56 @@
       if ((b = e.target.closest('[data-dd]'))) { openDdayModal(b.getAttribute('data-dd')); return; }
       if ((b = e.target.closest('[data-ddx]'))) { delDday(b.getAttribute('data-ddx')); return; }
     });
+
+    /* ── 주간 항목 순서 — 데스크톱 HTML5 drag & drop (손잡이에서 시작) ── */
+    var wkList = $('#wkList');
+    wkList.addEventListener('dragstart', function (e) {
+      var h = e.target.closest ? e.target.closest('.wk-drag') : null;
+      if (!h) { e.preventDefault(); return; }
+      wkDrag.id = h.getAttribute('data-drag');
+      var row = h.closest('.wk-row');
+      if (row) row.classList.add('dragging');
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', wkDrag.id);
+      } catch (err) {}
+    });
+    wkList.addEventListener('dragover', function (e) {
+      if (!wkDrag.id) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+      paintDropSpot(dropSpotAt(e.clientX, e.clientY, wkDrag.id));
+    });
+    wkList.addEventListener('drop', function (e) {
+      if (!wkDrag.id) return;
+      e.preventDefault();
+      var id = wkDrag.id;
+      wkDrag.id = null;
+      var spot = dropSpotAt(e.clientX, e.clientY, id);
+      clearDropHints();
+      if (spot.same) return;
+      moveWeekItem(id, spot.id, spot.below);
+    });
+    wkList.addEventListener('dragend', function () {
+      wkDrag.id = null;
+      clearDropHints();
+    });
+    wkList.addEventListener('dragleave', function (e) {
+      if (!wkDrag.id) return;
+      if (e.relatedTarget && wkList.contains(e.relatedTarget)) return;
+      paintDropSpot(null);
+    });
+    /* ── 주간 항목 순서 — 터치·팬 포인터 드래그 ── */
+    wkList.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest ? e.target.closest('.wk-drag') : null;
+      if (!h || e.pointerType === 'mouse') return;   // 마우스는 HTML5 DnD가 맡는다
+      var row = h.closest('.wk-row');
+      if (!row) return;
+      wkDrag.touch = { id: h.getAttribute('data-drag'), x: e.clientX, y: e.clientY, active: false, row: row };
+      window.addEventListener('pointermove', wkTouchMove);
+      window.addEventListener('pointerup', wkTouchEnd);
+      window.addEventListener('pointercancel', wkTouchEnd);
+    });
     $('#itWho').addEventListener('click', function (e) {
       var b = e.target.closest('[data-who]');
       if (!b || !schedDraft) return;
@@ -3628,6 +3854,9 @@
       if (id) delItem(id);
     });
     $('#itTitle').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveItem(); }
+    });
+    $('#itMemo').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveItem(); }
     });
     $('#ddCancel').addEventListener('click', function () { $('#ddayModal').hidden = true; });
@@ -3741,7 +3970,7 @@
       if (dashView.open) renderExtras();
     });
 
-    window.addEventListener('resize', function () { autoGrow(); if (pickState.open) closePicker(); });
+    window.addEventListener('resize', function () { autoGrow(); if (pickState.open) closePicker(); applyLayout(); });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && !fb.ready && fb.db && !fb.denied) openRoomRemote();
       if (!document.hidden) presenceBeat();
@@ -3750,6 +3979,103 @@
     window.addEventListener('pagehide', presenceLeave);
     window.addEventListener('beforeunload', presenceLeave);
     window.addEventListener('pageshow', function (e) { if (e.persisted) presenceStart(); });
+  }
+
+  /* ══════════ 화면 배치 — 대화창 + 보드 좌우 분할 (넓은 화면) ══════════ */
+  var LAYOUT_KEY = 'bgs.talk.layout.v1';
+  var LAYOUT_MIN_W = 1024;                 // 이 폭부터 채팅창을 덮지 않고 옆에 나란히 세운다
+  var SPLIT_W = { min: 32, max: 62 };      // 채팅창이 차지하는 폭(%)
+  var layout = { mode: 'split', w: 44 };   // mode: 'split'(나란히) | 'full'(채팅창을 덮고 크게)
+
+  function loadLayout() {
+    try {
+      var d = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+      if (d && typeof d === 'object') {
+        if (d.mode === 'split' || d.mode === 'full') layout.mode = d.mode;
+        var w = Number(d.w);
+        if (isFinite(w) && w >= SPLIT_W.min && w <= SPLIT_W.max) layout.w = w;
+      }
+    } catch (e) {}
+  }
+  function saveLayout() {
+    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ mode: layout.mode, w: layout.w })); } catch (e) {}
+  }
+  function wideEnough() {
+    try { return window.matchMedia('(min-width:' + LAYOUT_MIN_W + 'px)').matches; }
+    catch (e) { return (window.innerWidth || 0) >= LAYOUT_MIN_W; }
+  }
+  function splitOn() {
+    return layout.mode === 'split' && wideEnough() && (schedView.open || dashView.open);
+  }
+  // 토글 자리 — 지금 나란히면 '⛶ 크게', 크게면 '◧ 나란히'
+  function paintModeBtns() {
+    var toFull = layout.mode === 'split';
+    ['wkMode', 'dkMode'].forEach(function (id) {
+      var b = $('#' + id);
+      if (!b) return;
+      b.setAttribute('data-mode', layout.mode);
+      b.setAttribute('aria-pressed', toFull ? 'true' : 'false');
+      b.textContent = toFull ? '⛶ 크게' : '◧ 나란히';
+      b.title = toFull ? '대화창을 덮고 보드를 크게 보기' : '대화창과 나란히 보기';
+      b.setAttribute('aria-label', b.title);
+    });
+  }
+  function applyLayout() {
+    var wrap = $('#chatWrap');
+    if (!wrap) return;
+    var on = splitOn();
+    wrap.style.setProperty('--split-w', layout.w + '%');
+    wrap.classList.toggle('split', on);
+    var sp = $('#splitter');
+    if (sp) {
+      sp.hidden = !on;
+      sp.setAttribute('aria-valuenow', String(Math.round(layout.w)));
+    }
+    paintModeBtns();
+  }
+  function toggleMode() {
+    if (!wideEnough()) return;
+    layout.mode = layout.mode === 'split' ? 'full' : 'split';
+    saveLayout();
+    applyLayout();
+  }
+
+  // 가운데 점선 경계를 끌어 폭 조절
+  var splitDrag = null;
+  function splitDragMove(e) {
+    if (!splitDrag) return;
+    var pct = splitDrag.w + ((e.clientX - splitDrag.x) / splitDrag.total) * 100;
+    layout.w = Math.round(Math.max(SPLIT_W.min, Math.min(SPLIT_W.max, pct)) * 10) / 10;
+    $('#chatWrap').style.setProperty('--split-w', layout.w + '%');
+    var sp = $('#splitter');
+    if (sp) sp.setAttribute('aria-valuenow', String(Math.round(layout.w)));
+    e.preventDefault();
+  }
+  function splitDragEnd() {
+    window.removeEventListener('pointermove', splitDragMove);
+    window.removeEventListener('pointerup', splitDragEnd);
+    window.removeEventListener('pointercancel', splitDragEnd);
+    if (!splitDrag) return;
+    splitDrag = null;
+    document.body.classList.remove('splitting');
+    saveLayout();
+  }
+  function splitDragStart(e) {
+    if (!splitOn()) return;
+    var wrap = $('#chatWrap');
+    var total = wrap ? wrap.getBoundingClientRect().width : 0;
+    if (!total) return;
+    splitDrag = { x: e.clientX, w: layout.w, total: total };
+    document.body.classList.add('splitting');
+    window.addEventListener('pointermove', splitDragMove);
+    window.addEventListener('pointerup', splitDragEnd);
+    window.addEventListener('pointercancel', splitDragEnd);
+    e.preventDefault();
+  }
+  function nudgeSplit(step) {
+    layout.w = Math.round(Math.max(SPLIT_W.min, Math.min(SPLIT_W.max, layout.w + step)) * 10) / 10;
+    $('#chatWrap').style.setProperty('--split-w', layout.w + '%');
+    saveLayout();
   }
 
   /* ══════════ 시작 ══════════ */
@@ -3766,6 +4092,7 @@
     loadSched();
     loadDash();
     loadExtras();
+    loadLayout();
     schedView.monday = mondayOf(Date.now());
     schedView.key = weekKeyOf(schedView.monday);
 
@@ -3799,6 +4126,7 @@
 
     bind();
     renderAll();
+    applyLayout();
     autoGrow();
     if (!isLocked(room()) && !isCoarse()) input.focus();
     connectRemote();
