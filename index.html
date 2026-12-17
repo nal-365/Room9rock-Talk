@@ -1017,6 +1017,29 @@
     display:inline-flex;align-items:center;justify-content:center;
   }
   .pr-x:hover{background:#FDECEC;color:#B4433B}
+  .pr-e{
+    flex:0 0 auto;width:20px;height:20px;border-radius:7px;color:#93A6C4;font-size:12px;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:background .12s,color .12s;
+  }
+  .pr-e:hover{background:var(--blue-soft);color:var(--blue-ink)}
+  .pr-e:active{transform:scale(.94)}
+  .pr-step[data-editing="1"]{align-items:stretch;padding:5px 0}
+  .pr-ef{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  .pr-ein{
+    width:100%;min-width:0;border:1px solid #BCD3F6;background:#fff;border-radius:9px;
+    padding:5px 8px;font-size:12px;font-weight:800;color:var(--text);
+  }
+  .pr-ein.pr-einm{font-size:11px;font-weight:700;color:#5A6E92;border-style:dashed;border-color:var(--line-strong)}
+  .pr-ein::placeholder{color:#A9B8CE;font-weight:700}
+  .pr-ein:focus{outline:none;border-style:solid;border-color:#BCD3F6;box-shadow:0 0 0 3px rgba(74,125,255,.10)}
+  .pr-ebar{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+  .pr-ebar .pr-addb{padding:4px 10px}
+  .pr-ecnl{
+    flex:0 0 auto;border:1px dashed var(--line-strong);background:#FBFDFF;color:#7C8EAD;
+    border-radius:9px;padding:4px 10px;font-size:11.5px;font-weight:900;line-height:1.4;
+  }
+  .pr-ecnl:hover{background:#F2F6FD;border-style:solid}
   .pr-addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;margin-top:7px}
   .pr-in,.pr-min{
     width:100%;min-width:0;border:1px dashed var(--line-strong);background:#fff;border-radius:9px;
@@ -1343,7 +1366,7 @@
         <div class="pr-cats" id="prCats"></div>
         <div class="pr-tools">
           <button class="btn primary" id="prAdd" type="button">+ 프로젝트 추가</button>
-          <span class="pr-hint" id="prHint">단계를 체크하면 진행률이 바로 바뀌어요 · 완료는 색만 흐리게</span>
+          <span class="pr-hint" id="prHint">단계를 체크하면 진행률이 바로 바뀌어요 · ✎로 제목·메모 수정</span>
         </div>
         <div class="pr-grid" id="prGrid"></div>
       </div>
@@ -4163,7 +4186,10 @@
       var pid = card ? card.getAttribute('data-proj') : null;
       if (!pid) return;
       var b;
+      if ((b = e.target.closest('[data-pesave]'))) { e.preventDefault(); saveStepEdit(); return; }
+      if ((b = e.target.closest('[data-pecancel]'))) { cancelStepEdit(); return; }
       if ((b = e.target.closest('[data-ptog]'))) { toggleStep(pid, b.getAttribute('data-ptog')); return; }
+      if ((b = e.target.closest('[data-pedit]'))) { editStep(pid, b.getAttribute('data-pedit')); return; }
       if ((b = e.target.closest('[data-pdel]'))) { delStep(pid, b.getAttribute('data-pdel')); return; }
       if ((b = e.target.closest('[data-predit]'))) { openProjModal(pid); return; }
       if ((b = e.target.closest('[data-prdel]'))) { delProject(pid); return; }
@@ -4173,13 +4199,30 @@
     $('#prGrid').addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      var pet = t.getAttribute('data-pet'), pem = t.getAttribute('data-pem');
+      if (pet) { if (projEdit && projEdit.sid === pet) projEdit.t = t.value; return; }
+      if (pem) { if (projEdit && projEdit.sid === pem) projEdit.m = t.value; return; }
       var id = t.getAttribute('data-prin'), mid = t.getAttribute('data-prmin');
       var pid = id || mid;
       if (!pid) return;
       var d = projDrafts[pid] || (projDrafts[pid] = { t: '', m: '' });
       if (id) d.t = t.value; else d.m = t.value;
     });
+    // 단계 인라인 수정 — Enter 저장 · Esc 취소 (Esc가 보드까지 닫지 않게 막는다)
+    $('#prGrid').addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      if (!t.getAttribute('data-pet') && !t.getAttribute('data-pem')) return;
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveStepEdit(); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        if (e.isComposing) return;      // 한글 조합 중 Escape는 조합 취소에만 쓰고 수정 모드는 둔다
+        cancelStepEdit();
+      }
+    });
     $('#prGrid').addEventListener('submit', function (e) {
+      var ed = e.target.closest('[data-peform]');
+      if (ed) { e.preventDefault(); saveStepEdit(); return; }
       var f = e.target.closest('[data-prform]');
       if (!f) return;
       e.preventDefault();
@@ -4547,6 +4590,7 @@
   var projPristine = false;                 // 시드만 있는 상태 — 다른 기기에 보드가 있으면 시드를 버린다
   var projDrafts = {};                      // 프로젝트별 '단계 추가' 입력 중인 글 {t, m}
   var projDraft = null;                     // 프로젝트 추가·수정 중인 값
+  var projEdit = null;                      // 단계 인라인 수정 중인 값 {pid, sid, t, m}
 
   function projCatOf(x) {
     var c = String(x == null ? '' : x);
@@ -4803,11 +4847,26 @@
         '</div>' +
       '</div>' +
       '<ul class="pr-steps">' + steps.map(function (x) {
+        if (projEdit && projEdit.pid === p.id && projEdit.sid === x.id) {
+          return '<li class="pr-step" data-step="' + esc(x.id) + '" data-done="' + (x.done ? '1' : '0') + '" data-editing="1">' +
+            '<form class="pr-ef" data-peform="' + esc(x.id) + '" data-peproj="' + esc(p.id) + '">' +
+              '<input class="pr-ein" type="text" data-pet="' + esc(x.id) + '" maxlength="80" autocomplete="off" ' +
+                'value="' + esc(projEdit.t) + '" placeholder="단계 제목" aria-label="단계 제목 수정">' +
+              '<input class="pr-ein pr-einm" type="text" data-pem="' + esc(x.id) + '" maxlength="90" autocomplete="off" ' +
+                'value="' + esc(projEdit.m) + '" placeholder="메모 (선택)" aria-label="단계 메모 수정">' +
+              '<div class="pr-ebar">' +
+                '<button class="pr-addb" type="submit" data-pesave="' + esc(x.id) + '">저장</button>' +
+                '<button class="pr-ecnl" type="button" data-pecancel="' + esc(x.id) + '">취소</button>' +
+              '</div>' +
+            '</form>' +
+          '</li>';
+        }
         return '<li class="pr-step" data-step="' + esc(x.id) + '" data-done="' + (x.done ? '1' : '0') + '">' +
           '<button class="pr-ck" type="button" data-ptog="' + esc(x.id) + '" aria-pressed="' + (x.done ? 'true' : 'false') + '" ' +
             'aria-label="' + esc(x.t) + ' 완료 표시" title="완료 체크">✓</button>' +
           '<span class="pr-mid"><span class="pr-t">' + esc(x.t) + '</span>' +
             (x.m ? '<span class="pr-sm">' + esc(x.m) + '</span>' : '') + '</span>' +
+          '<button class="pr-e" type="button" data-pedit="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 단계 수정" title="단계 수정">✎</button>' +
           '<button class="pr-x" type="button" data-pdel="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 단계 삭제" title="단계 삭제">×</button>' +
         '</li>';
       }).join('') + '</ul>' +
@@ -4825,11 +4884,13 @@
     var grid = $('#prGrid');
     if (!grid) return;
     // 입력 중이던 칸은 다시 그려도 커서를 되돌려 놓는다
-    var focusId = null, caret = null;
+    var focusKey = null, caret = null;
     var ae = document.activeElement;
-    if (ae && ae.getAttribute && ae.getAttribute('data-prin')) {
-      focusId = ae.getAttribute('data-prin');
-      try { caret = ae.selectionStart; } catch (e) {}
+    if (ae && ae.getAttribute) {
+      if (ae.getAttribute('data-prin')) focusKey = 'data-prin:' + ae.getAttribute('data-prin');
+      else if (ae.getAttribute('data-pet')) focusKey = 'data-pet:' + ae.getAttribute('data-pet');
+      else if (ae.getAttribute('data-pem')) focusKey = 'data-pem:' + ae.getAttribute('data-pem');
+      if (focusKey) { try { caret = ae.selectionStart; } catch (e) {} }
     }
     paintProjTabs();
     var tab = projTab();
@@ -4856,8 +4917,10 @@
       ? list.map(projCardHTML).join('')
       : '<div class="pr-empty">' + (tab === '전체' ? '아직 프로젝트가 없어요' : esc(tab) + ' 프로젝트가 없어요') + ' — + 프로젝트 추가로 시작해요</div>';
     paintProjSum();
-    if (focusId) {
-      var back = grid.querySelector('[data-prin="' + focusId.replace(/"/g, '\\"') + '"]');
+    if (focusKey) {
+      var attr = focusKey.slice(0, focusKey.indexOf(':'));
+      var val = focusKey.slice(focusKey.indexOf(':') + 1);
+      var back = grid.querySelector('[' + attr + '="' + val.replace(/"/g, '\\"') + '"]');
       if (back) { try { back.focus(); if (caret != null) back.setSelectionRange(caret, caret); } catch (e) {} }
     }
   }
@@ -4909,9 +4972,55 @@
     var back = $('#prGrid [data-prin="' + pid + '"]');
     if (back) back.focus();
   }
+  function editStep(pid, sid) {
+    var p = findProj(pid); if (!p) return;
+    var s = findStep(p, sid); if (!s) return;
+    projEdit = { pid: pid, sid: sid, t: s.t, m: s.m || '' };
+    renderProj();
+    var inp = $('#prGrid [data-pet="' + sid + '"]');
+    if (inp) {
+      try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
+    }
+  }
+  function cancelStepEdit() {
+    if (!projEdit) return false;
+    var sid = projEdit.sid;
+    projEdit = null;
+    renderProj();
+    // 취소했으면 수정을 시작한 ✎로 커서를 돌려 놓는다
+    var back = $('#prGrid [data-pedit="' + sid + '"]');
+    if (back) { try { back.focus(); } catch (e) {} }
+    return true;
+  }
+  function saveStepEdit() {
+    if (!projEdit) return false;
+    var p = findProj(projEdit.pid);
+    var s = p ? findStep(p, projEdit.sid) : null;
+    if (!s) { projEdit = null; renderProj(); return false; }
+    var t = String(projEdit.t == null ? '' : projEdit.t).replace(/\s+/g, ' ').trim();
+    if (!t) {
+      var inp = $('#prGrid [data-pet="' + projEdit.sid + '"]');
+      if (inp) inp.focus();
+      toast('단계 제목을 적어 주세요');
+      return false;
+    }
+    var m = String(projEdit.m == null ? '' : projEdit.m).replace(/\s+/g, ' ').trim();
+    var now = Date.now();
+    s.t = t.slice(0, 80);
+    s.m = m.slice(0, 90);
+    s.up = now;
+    p.up = now;
+    projEdit = null;
+    projPristine = false;
+    pushProjNow();
+    renderProj();
+    toast('단계를 고쳤어요');
+    return true;
+  }
   function delStep(pid, sid) {
     var p = findProj(pid); if (!p) return;
     var s = findStep(p, sid); if (!s) return;
+    if (projEdit && projEdit.sid === sid) projEdit = null;
     var now = Date.now();
     s.del = true; s.up = now; p.up = now;
     projPristine = false;
@@ -5041,6 +5150,7 @@
   }
   function closeProj() {
     projView.open = false;
+    projEdit = null;                 // 닫으면 단계 수정 모드도 같이 정리
     $('#projPane').hidden = true;
     $('#btnProj').setAttribute('aria-pressed', 'false');
     projUnwatch();
