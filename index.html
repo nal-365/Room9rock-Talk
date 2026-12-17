@@ -945,7 +945,7 @@
   .pr-tools .btn{flex:0 0 auto}
   .pr-hint{min-width:0;font-size:11px;font-weight:700;color:#93A6C4}
   .pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:10px;align-items:start}
-  .pr-grid.focus{grid-template-columns:minmax(0,1fr)}
+  /* 카테고리를 골라도 1열로 세로로 늘이지 않는다 — 전체 탭과 같이 가로로 여러 장 */
   .pr-empty{
     grid-column:1/-1;border:1px dashed var(--line-strong);border-radius:14px;background:#FBFDFF;
     padding:18px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#93A4C0;
@@ -954,6 +954,7 @@
     position:relative;min-width:0;border:1px dashed var(--line-strong);border-top:3px solid var(--blue);
     border-radius:14px;background:#fff;padding:9px 10px;
     transition:opacity .12s;
+    container-type:inline-size;          /* 카드 폭에 따라 단계 목록을 가로로 펼친다 */
   }
   /* ⋮⋮ 순서 손잡이 — 마우스는 끌어서 HTML5 DnD, 터치는 포인터로 끌기 (주간표 .wk-drag와 같은 결) */
   .pr-drag{
@@ -1005,7 +1006,7 @@
   .pr-step{display:flex;align-items:flex-start;gap:5px;padding:4px 0;border-bottom:1px dashed var(--line)}
   .pr-step:last-child{border-bottom:none}
   .pr-ck{
-    flex:0 0 auto;width:18px;height:18px;margin-top:1px;border:1px solid var(--line-strong);border-radius:6px;
+    flex:0 0 auto;width:18px;height:18px;margin-top:3px;border:1px solid var(--line-strong);border-radius:6px;
     background:#fff;color:transparent;font-size:10.5px;font-weight:900;line-height:1;display:inline-flex;
     align-items:center;justify-content:center;transition:background .12s,color .12s,border-color .12s;
   }
@@ -1013,7 +1014,16 @@
     background:var(--blue);border-color:transparent;color:#fff;box-shadow:0 2px 6px rgba(74,125,255,.22);
   }
   .pr-ck:active{transform:scale(.94)}
-  .pr-mid{flex:1 1 auto;min-width:0}
+  /* 단계 내용 = 누르면 인라인 수정이 열리는 버튼 (✎ 없음 — 글자를 그대로 누른다) */
+  .pr-mid{
+    flex:1 1 auto;min-width:0;display:block;width:100%;text-align:left;
+    border:0;background:none;margin:0;padding:3px 6px;border-radius:8px;
+    font:inherit;color:inherit;cursor:pointer;
+    transition:background .12s;
+  }
+  .pr-mid:hover{background:var(--blue-soft)}
+  .pr-mid:active{background:#E3EDFF}
+  .pr-mid:focus-visible{outline:2px solid #BCD3F6;outline-offset:1px}
   .pr-t{
     display:block;font-size:12px;font-weight:800;line-height:1.5;color:var(--text);
     overflow-wrap:anywhere;word-break:break-word;
@@ -1025,18 +1035,20 @@
     overflow-wrap:anywhere;word-break:break-word;
   }
   .pr-x{
-    flex:0 0 auto;width:20px;height:20px;border-radius:7px;color:#B4C2D8;font-size:12px;line-height:1;
+    flex:0 0 auto;width:20px;height:20px;margin-top:2px;border-radius:7px;color:#B4C2D8;font-size:12px;line-height:1;
     display:inline-flex;align-items:center;justify-content:center;
   }
   .pr-x:hover{background:#FDECEC;color:#B4433B}
-  .pr-e{
-    flex:0 0 auto;width:20px;height:20px;border-radius:7px;color:#93A6C4;font-size:12px;line-height:1;
-    display:inline-flex;align-items:center;justify-content:center;
-    transition:background .12s,color .12s;
-  }
-  .pr-e:hover{background:var(--blue-soft);color:var(--blue-ink)}
-  .pr-e:active{transform:scale(.94)}
   .pr-step[data-editing="1"]{align-items:stretch;padding:5px 0}
+  /* 카드가 넓으면(카테고리 한 장을 크게 볼 때) 단계 목록을 데스크톱 2~3열로 — 세로로 길게 늘지 않게 */
+  @container (min-width:520px){
+    .pr-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-content:start}
+    .pr-step{align-items:flex-start}
+    .pr-step[data-editing="1"]{grid-column:1/-1}   /* 수정 폼은 카드 폭 전체로 */
+  }
+  @container (min-width:900px){
+    .pr-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
   .pr-ef{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
   .pr-ein{
     width:100%;min-width:0;border:1px solid #BCD3F6;background:#fff;border-radius:9px;
@@ -1378,7 +1390,7 @@
         <div class="pr-cats" id="prCats"></div>
         <div class="pr-tools">
           <button class="btn primary" id="prAdd" type="button">+ 프로젝트 추가</button>
-          <span class="pr-hint" id="prHint">단계 체크로 진행률 갱신 · ✎ 제목·메모 수정 · ⋮⋮ 순서 바꾸기</span>
+          <span class="pr-hint" id="prHint">단계 글자를 눌러 제목·메모 수정 · 체크로 진행률 갱신 · ⋮⋮ 순서 바꾸기</span>
         </div>
         <div class="pr-grid" id="prGrid"></div>
       </div>
@@ -4938,9 +4950,8 @@
         return '<li class="pr-step" data-step="' + esc(x.id) + '" data-done="' + (x.done ? '1' : '0') + '">' +
           '<button class="pr-ck" type="button" data-ptog="' + esc(x.id) + '" aria-pressed="' + (x.done ? 'true' : 'false') + '" ' +
             'aria-label="' + esc(x.t) + ' 완료 표시" title="완료 체크">✓</button>' +
-          '<span class="pr-mid"><span class="pr-t">' + esc(x.t) + '</span>' +
-            (x.m ? '<span class="pr-sm">' + esc(x.m) + '</span>' : '') + '</span>' +
-          '<button class="pr-e" type="button" data-pedit="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 단계 수정" title="단계 수정">✎</button>' +
+          '<button class="pr-mid" type="button" data-pedit="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 단계 수정" title="눌러서 이 단계 고치기"><span class="pr-t">' + esc(x.t) + '</span>' +
+            (x.m ? '<span class="pr-sm">' + esc(x.m) + '</span>' : '') + '</button>' +
           '<button class="pr-x" type="button" data-pdel="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 단계 삭제" title="단계 삭제">×</button>' +
         '</li>';
       }).join('') + '</ul>' +
@@ -5147,7 +5158,7 @@
     var sid = projEdit.sid;
     projEdit = null;
     renderProj();
-    // 취소했으면 수정을 시작한 ✎로 커서를 돌려 놓는다
+    // 취소했으면 수정을 시작한 단계 내용(수정 버튼)으로 커서를 돌려 놓는다
     var back = $('#prGrid [data-pedit="' + sid + '"]');
     if (back) { try { back.focus(); } catch (e) {} }
     return true;
