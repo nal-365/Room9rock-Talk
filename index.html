@@ -510,7 +510,7 @@
     flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
     padding:9px 10px 6px;display:block;
   }
-  /* ── 주간 보드 — 칸반 열 (요일별 8 · 상태별 5 · 플랫폼별 동적) ── */
+  /* ── 주간 보드 — 칸반 열 (요일별 8 · 상태별 4 · 플랫폼별 동적) ── */
   .wk-board{
     display:grid;gap:7px;align-items:start;width:100%;max-width:1560px;margin:0 auto;
     grid-template-columns:repeat(var(--n,2),minmax(0,1fr));
@@ -580,9 +580,12 @@
   }
   .stt:active{transform:scale(.96)}
   .stt[data-st="기획"]{border-style:dashed;border-color:#D9D2FF;background:#F5F2FF;color:#6D5BD0}
-  .stt[data-st="얼음"]{border-color:#CFE4F3;background:#EFF6FB;color:#4C7C9E}
-  .stt[data-st="땡"]{border-color:#BCD3F6;background:var(--blue-soft);color:var(--blue-ink)}
+  .stt[data-st="진행중"]{border-color:#BCD3F6;background:var(--blue-soft);color:var(--blue-ink)}
   .stt[data-st="완료"]{border-color:#C6EDDA;background:#E8F7F0;color:#1F7A50}
+  .stt[data-st="보류"]{border-color:#CFE4F3;background:#EFF6FB;color:#4C7C9E}
+  /* 옛 이름 배지가 남아 있어도 색이 깨지지 않게(표시값은 normSt로 새 이름) */
+  .stt[data-st="땡"]{border-color:#BCD3F6;background:var(--blue-soft);color:var(--blue-ink)}
+  .stt[data-st="얼음"]{border-color:#CFE4F3;background:#EFF6FB;color:#4C7C9E}
   .stt[data-st="일정"]{border-color:#F5D6B0;background:#FFF6E9;color:#A9690F}
   .stt[data-st="막힘"]{border-color:#F3C9C4;background:#FDECEC;color:#B4433B}
   .wk-mid{flex:1 1 auto;min-width:0}
@@ -1120,7 +1123,7 @@
         <button class="wk-arrow" id="wkNext" type="button" aria-label="다음 주" title="다음 주">›</button>
         <div class="wk-views" id="wkViews" role="group" aria-label="보기 방식 — 요일별 · 상태별 · 플랫폼별">
           <button type="button" data-view="day" class="on" aria-pressed="true" title="미정 + 월~일 8칸 — 끌어서 요일 바꾸기">요일별</button>
-          <button type="button" data-view="st" aria-pressed="false" title="기획·얼음·땡·완료·일정 5칸 — 끌어서 상태 바꾸기">상태별</button>
+          <button type="button" data-view="st" aria-pressed="false" title="기획·진행중·완료·보류 4칸 — 끌어서 상태 바꾸기">상태별</button>
           <button type="button" data-view="plat" aria-pressed="false" title="플랫폼별 칸 — 미지정 + 이모티콘·SNS·콘텐츠·스토어 4분류, 끌어서 바꾸기">플랫폼별</button>
         </div>
       </div>
@@ -1363,7 +1366,7 @@
   var SCHED_KEY = 'bgs.talk.schedule.v1';
   var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '공통'];
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-  var STATUS = ['기획', '얼음', '땡', '완료', '일정'];
+  var STATUS = ['기획', '진행중', '완료', '보류'];   // 주간표 상태 4종 (2026-12-17 사용자 정정)
   // 플랫폼 태그 — 📊 대시보드 🧊 플랫폼 얼음·땡과 같은 4분류 (모달 칩·플랫폼별 보기 열)
   var PLAT_CATS = ['이모티콘', 'SNS', '콘텐츠', '스토어'];
   var PLAT_NONE = '미지정';
@@ -1386,8 +1389,14 @@
     for (var i = 0; i < PLAT_CATS.length; i++) if (platKey(PLAT_CATS[i]) === k) return PLAT_CATS[i];
     return PLAT_ALIAS[k] || '';
   }
-  // 예전 저장값(대기·진행중·막힘)은 새 이름으로 옮겨 읽는다
-  var ST_OLD = { '대기': '기획', '진행중': '땡', '막힘': '얼음' };
+  // 예전 저장값(대기·일정·얼음·땡·막힘)은 새 4종으로 옮겨 읽는다 — 저장값은 건드리지 않고 화면·순환·드래그에서만 맞춘다
+  var ST_OLD = { '대기': '기획', '일정': '기획', '땡': '진행중', '얼음': '보류', '막힘': '보류' };
+  // 상태 이름 정규화 — 새 4종이면 그대로, 옛 이름이면 새 이름으로, 그 밖엔 기획
+  function normSt(s) {
+    var v = String(s == null ? '' : s).trim();
+    if (STATUS.indexOf(v) >= 0) return v;
+    return ST_OLD[v] || '기획';
+  }
   var SHARED_P = { c: '#7B8CA8', soft: '#F1F5FC', ink: '#52668A', ring: '#D8E2F2' };
 
   /* ══════════ 작은 도구들 ══════════ */
@@ -2540,7 +2549,7 @@
       m: String(x.m == null ? '' : x.m).slice(0, 140),   // 상세 내용(선택) — 예전 항목엔 없으므로 빈 값
       plat: String(x.plat == null ? '' : x.plat).slice(0, 20),   // 플랫폼 태그(선택) — 예전 항목엔 없으므로 빈 값
       ord: (x.ord == null || !isFinite(Number(x.ord))) ? null : Number(x.ord),   // 손으로 바꿔 둔 순서(없으면 null)
-      st: STATUS.indexOf(x.st) >= 0 ? x.st : (ST_OLD[x.st] || '기획'),
+      st: normSt(x.st),
       at: Number(x.at) || 0,
       up: up,
       del: !!x.del
@@ -2745,7 +2754,7 @@
     }).join('');
   }
 
-  /* ══════════ 주간 보드 — 요일별(8칸) · 상태별(5칸) · 플랫폼별(동적 칸) ══════════ */
+  /* ══════════ 주간 보드 — 요일별(8칸) · 상태별(4칸) · 플랫폼별(동적 칸) ══════════ */
   function dayCols() {
     var out = [{ k: '미정', label: '미정', sub: '', none: true }];
     for (var i = 0; i < DAYS.length; i++) {
@@ -2770,7 +2779,7 @@
   }
   // 항목이 지금 보기에서 들어갈 칸
   function colKeyOf(it) {
-    if (layout.group === 'st') return STATUS.indexOf(it.st) >= 0 ? it.st : '기획';
+    if (layout.group === 'st') return normSt(it.st);
     if (layout.group === 'plat') return platGroupOf(it.plat) || PLAT_NONE;
     var i = DAYS.indexOf(String(it.due || '').trim().charAt(0));
     return i < 0 ? '미정' : DAYS[i];
@@ -2814,7 +2823,7 @@
         '<button class="wk-drag" type="button" draggable="true" data-drag="' + esc(it.id) + '" ' +
           'aria-label="' + esc(it.t) + ' 옮기기 — 끌어서 순서·칸 바꾸기" title="끌어서 순서·칸 바꾸기">⋮⋮</button>' +
         '<button class="stt" type="button" data-cyc="' + esc(it.id) + '" data-st="' + esc(it.st) + '" ' +
-          'aria-label="' + esc(it.t) + ' 상태: ' + esc(it.st) + ' — 눌러서 바꾸기" title="누르면 기획 → 얼음 → 땡 → 완료 → 일정">' + esc(it.st) + '</button>' +
+          'aria-label="' + esc(it.t) + ' 상태: ' + esc(it.st) + ' — 눌러서 바꾸기" title="누르면 ' + esc(STATUS.join(' → ')) + '">' + esc(it.st) + '</button>' +
         '<div class="wk-acts">' +
           '<button class="wk-ia" type="button" data-edit="' + esc(it.id) + '" aria-label="수정" title="수정">✏️</button>' +
           '<button class="wk-ia del" type="button" data-del="' + esc(it.id) + '" aria-label="삭제" title="삭제">✕</button>' +
@@ -2913,7 +2922,7 @@
   function cycleStatus(id) {
     var it = findItem(id);
     if (!it) return;
-    it.st = STATUS[(STATUS.indexOf(it.st) + 1) % STATUS.length];
+    it.st = STATUS[(STATUS.indexOf(normSt(it.st)) + 1) % STATUS.length];
     it.up = Date.now();
     saveSched();
     pushWeekRemote(schedView.key);
