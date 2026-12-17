@@ -666,6 +666,11 @@
     background:var(--s-soft,#EBF2FF);color:var(--s-ink,#2F5BD0);border:1px solid var(--s-ring,#C9DBFF);
   }
   .dk-name{flex:0 0 auto;font-size:13px;font-weight:900;color:var(--text);white-space:nowrap}
+  .dk-rank{
+    flex:0 0 auto;font-size:9.5px;font-weight:900;line-height:1.5;white-space:nowrap;
+    border-radius:999px;padding:0 5px;border:1px solid var(--s-ring,#C9DBFF);
+    background:var(--s-soft,#EBF2FF);color:var(--s-ink,#2F5BD0);
+  }
   .dk-dot{
     flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#D3DDEB;
     transition:background .15s,box-shadow .15s;
@@ -2706,7 +2711,8 @@
 
   /* ══════════ 대시보드 (📊) 상태 ══════════ */
   var DASH_KEY = 'bgs.talk.dashboard.v1';
-  var DASH_PEOPLE = ['피클', '뮤즈', '키링', '버드', '제미나이'];   // 대시보드 카드는 AI 5명만 (새날은 빼고 — 발신자·접속 표시는 그대로)
+  var DASH_PEOPLE = ['피클', '키링', '뮤즈', '버드', '제미나이'];   // 대시보드 카드는 AI 5명만 (새날은 빼고 — 발신자·접속 표시는 그대로) · 직급 순(팀장 → 대리 → 주임 → 버드 → 제미나이)
+  var DASH_RANK = { '피클': '팀장', '키링': '대리', '뮤즈': '주임' };   // 이름 옆 직급 배지 — 직급이 없는 사람은 안 그린다
   var dash = { v: 1, cards: {} };          // 사람 이름 → [ {id,t,done,at,up,del} ]
   var dashView = { open: false };
   var dashFb = { unsub: null, denied: false };
@@ -3624,6 +3630,7 @@
         '<div class="dk-head">' +
           '<span class="dk-mark" aria-hidden="true">' + esc(s.mark || p.charAt(0)) + '</span>' +
           '<span class="dk-name">' + esc(p) + '</span>' +
+          (DASH_RANK[p] ? '<span class="dk-rank">' + esc(DASH_RANK[p]) + '</span>' : '') +
           '<span class="dk-dot' + (online[p] ? ' on' : '') + '" title="' + (online[p] ? p + ' · 접속중' : p + ' · 떠 있음') + '"></span>' +
           '<span class="dk-count' + (checks.length && d === checks.length ? ' full' : '') + '" title="체크(완료할 일) 기준">완료 ' + d + ' / ' + checks.length + '</span>' +
         '</div>' +
