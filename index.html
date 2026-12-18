@@ -1304,7 +1304,7 @@
         <span class="dot" aria-hidden="true"></span><span id="syncTxt">이 기기에 저장</span>
       </button>
       <span class="sep" aria-hidden="true">·</span>
-      <span class="sb-item" id="roomMeta">기획</span>
+      <span class="sb-item" id="roomMeta">회의</span>
       <span class="sep" id="asSep" aria-hidden="true" hidden>·</span>
       <span class="sb-item" id="asMeta" hidden>새날로 쓰는 중</span>
       <span class="presence" id="presence" role="status" aria-live="polite" hidden></span>
@@ -1700,10 +1700,21 @@
   var EMOJI = ['👀', '👍', '❤️', '🔥', '🎉', '😂', '🙏', '💡'];
   var EMOJI_OLD = ['👀', '👍', '❤️', '🔥'];
   var DEFAULT_ROOMS = [
-    { id: 'plan', name: '기획' },
+    { id: 'plan', name: '회의' },
     { id: 'schedule', name: '일정' },
     { id: 'free', name: '자유' }
   ];
+  // 2026-12-18 — 기본 '기획' 방을 '회의'로 이름 변경(id 'plan'은 그대로라 기존 메시지가 이어진다).
+  // 예전 저장값·방 목록·옛 주소(?room=기획)에 남은 방 이름만 보정하고, 주간표·프로젝트 상태의 '기획'은 건드리지 않는다
+  var ROOM_RENAMED = { plan: { from: '기획', to: '회의' } };
+  function fixedRoomName(id, name) {
+    var m = ROOM_RENAMED[id];
+    return (m && nfc(name) === nfc(m.from)) ? m.to : name;
+  }
+  function normRoom(r) {
+    if (r && r.id) r.name = fixedRoomName(r.id, r.name);
+    return r;
+  }
   var KEY = 'bgs.talk.v1';
   var FBDENY_KEY = 'bgs.talk.fbdenied';
   var UNLOCK_KEY = 'bgs.talk.unlocked';
@@ -1811,10 +1822,16 @@
       if (!raw) return false;
       var d = JSON.parse(raw);
       if (!d || typeof d !== 'object') return false;
-      if (Array.isArray(d.rooms)) state.rooms = d.rooms.filter(function (r) { return r && r.id && r.name; });
+      var renamed = false;
+      if (Array.isArray(d.rooms)) state.rooms = d.rooms.filter(function (r) { return r && r.id && r.name; }).map(function (r) {
+        var was = r.name; normRoom(r);
+        if (r.name !== was) renamed = true;
+        return r;
+      });
       if (d.msgs && typeof d.msgs === 'object') state.msgs = d.msgs;
       if (d.pw && typeof d.pw === 'object') state.pw = d.pw;
       if (Array.isArray(d.gone)) state.gone = d.gone.filter(function (x) { return typeof x === 'string'; });
+      if (renamed) saveLocal();   // 바뀐 방 이름을 이 기기 저장값에도 남긴다
       // 발신자는 저장값을 되살리지 않는다 — 기본은 늘 '새날', AI는 주소 ?as=로만 지정
       return true;
     } catch (e) { return false; }
@@ -1833,6 +1850,7 @@
 
   function ensureDefaults() {
     var gone = state.gone || [];
+    state.rooms.forEach(normRoom);
     DEFAULT_ROOMS.forEach(function (d, i) {
       if (gone.indexOf(d.id) >= 0) return; // 일부러 지운 기본 방은 되살리지 않는다
       var found = state.rooms.some(function (r) { return r.id === d.id; });
@@ -2391,6 +2409,12 @@
     for (var i = 0; i < state.rooms.length; i++) {
       if (state.rooms[i].id === want || nfc(state.rooms[i].name) === want) return state.rooms[i];
     }
+    // 예전 이름으로 만든 주소(?room=기획)는 이름이 바뀐 같은 방으로 연다(새 방을 만들지 않는다)
+    for (var k in ROOM_RENAMED) {
+      if (nfc(ROOM_RENAMED[k].from) === want) {
+        for (var j = 0; j < state.rooms.length; j++) if (state.rooms[j].id === k) return state.rooms[j];
+      }
+    }
     return null;
   }
 
@@ -2843,17 +2867,26 @@
       fb.ready = true;
       try {
         fb.unsubRooms = fbRoot().onSnapshot(function (snap) {
-          var added = false;
+          var added = false, renamed = false;
           snap.forEach(function (doc) {
             var d = doc.data() || {};
             if (!d.name) return;
+            var rawName = String(d.name);
+            var fixed = fixedRoomName(doc.id, rawName);
             var found = state.rooms.some(function (r) { return r.id === doc.id; });
             if (!found) {
-              state.rooms.push({ id: doc.id, name: String(d.name), createdAt: d.createdAt || Date.now(), remote: true, pw: d.pw || undefined });
+              state.rooms.push({ id: doc.id, name: fixed, createdAt: d.createdAt || Date.now(), remote: true, pw: d.pw || undefined });
               added = true;
+            } else {
+              // 이 기기·원격 목록에 예전 이름이 남아 있으면 바뀐 이름으로 맞춘다
+              state.rooms.forEach(function (r) {
+                if (r.id === doc.id && nfc(r.name) === nfc(ROOM_RENAMED[r.id] ? ROOM_RENAMED[r.id].from : '')) { r.name = fixed; renamed = true; }
+              });
             }
+            // 원격 방 목록에 예전 이름이 남아 있으면 바뀐 이름을 다시 올려 둔다
+            if (fixed !== rawName) pushRoom({ id: doc.id, name: fixed, createdAt: d.createdAt || Date.now(), pw: d.pw || null });
           });
-          if (added) { saveLocal(); renderTabs(); }
+          if (added || renamed) { saveLocal(); renderTabs(); }
           renderStatus();
         }, fbDenied);
       } catch (e) { fbDenied(); return; }
