@@ -508,6 +508,39 @@
     padding:8px 10px;font-size:11px;color:#5A6E92;font-weight:700;line-height:1.6;
   }
 
+  /* ── 🧹 방 청소 — 기준 초과 배너 · 모달 ── */
+  .cleanbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;
+    padding:7px 12px;border-bottom:1px dashed #F0CE96;
+    background:linear-gradient(135deg,#FFF7E8 0%,#FFFDF8 65%,#F5FAFF 100%);
+    color:#8A5A12;font-size:11.5px;font-weight:800;line-height:1.5;
+  }
+  .cleanbar .cb-t{flex:1 1 auto;min-width:0}
+  .cleanbar .cb-s{
+    flex:0 0 auto;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;
+    border:1px dashed #F0CE96;background:#fff;color:#A06A1B;border-radius:999px;padding:1px 8px;line-height:1.7;
+  }
+  .cleanbar .cb-btn{
+    flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:900;white-space:nowrap;
+    border:1px solid #E8BD7A;background:#fff;color:#8A5A12;border-radius:999px;padding:4px 10px;line-height:1.5;
+    transition:background .12s,border-color .12s;
+  }
+  .cleanbar .cb-btn:hover{background:#FFF1D8;border-color:#D9A24F}
+  .tool.over{background:#FFF4E2;border-color:#F0CE96;color:#8A5A12}
+  .tool.over:hover{background:#FFEAC8;color:#7A4D0A;border-color:#E0AE63}
+  .clean-sum{
+    margin-top:10px;border:1px dashed var(--line-strong);border-radius:12px;background:#FBFDFF;
+    padding:8px 10px;font-size:11.5px;font-weight:800;color:#4A5F85;line-height:1.7;
+  }
+  .clean-sum b{color:#3F5E96}
+  .sheet .clean-copy{display:flex;margin-top:10px}
+  .sheet .clean-copy .btn{flex:1 1 auto}
+  .sheet .clean-acts{flex-wrap:wrap}
+  .sheet .clean-acts .btn{flex:1 1 150px;padding:9px 10px;font-size:12px}
+  @media (max-width:780px){
+    .cleanbar{padding:6px 9px;font-size:11px}
+  }
+
   /* ── 주간 일정표 (📅) ─────────────────────── */
   .weekpane{
     position:absolute;inset:0;z-index:32;display:flex;flex-direction:column;min-height:0;
@@ -852,6 +885,8 @@
   @media (min-width:1180px){
     /* AI 5인 카드는 한 줄 5열 — 아래 분류 블럭 4개는 같은 폭 안에서 4열 */
     .dk-grid{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
+    .dk-rules{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
+    .dk-att{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
     .ex-catgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
   @media (max-width:520px){
@@ -864,7 +899,9 @@
     .dk-foot{padding:5px 10px}
   }
 
-  /* ── 📊 대시보드 아래 — 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 ── */
+  /* ── 📊 대시보드 확장 — 📌 운영 원칙·공지(최상단) · 📋 AI 출석부(그 아래) · 🧊 플랫폼 얼음·땡(AI 카드 아래) ── */
+  .dk-rules{min-width:0;margin-bottom:10px}
+  .dk-att{min-width:0;margin-bottom:10px}
   .dk-extras{display:flex;flex-direction:column;gap:9px;margin-top:10px}
   .ex-card{
     min-width:0;display:flex;flex-direction:column;
@@ -962,9 +999,58 @@
   }
   .ex-rsave:hover{background:#DEEAFF}
   .ex-sum.rule{border-color:#CFDFFA;background:var(--blue-soft);color:var(--blue-ink)}
+
+  /* 📋 AI 출석부 — 5명 직급 순 컴팩트 행 (이니셜 · 이름 · 직급 · 마지막 확인 · 메모 · ✓ 출석 체크) */
+  .at-card{padding:6px 8px 7px}
+  .at-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .at-row{
+    display:grid;align-items:center;gap:6px;min-width:0;
+    grid-template-columns:auto auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"mark name rank when note ck";
+    border:1px dashed var(--line);border-radius:10px;background:#FCFDFF;padding:4px 6px;
+  }
+  .at-row:hover{border-color:#BCD3F6;background:#FAFCFF}
+  .at-row.me{border-color:var(--s-ring,#BCD3F6);background:var(--s-soft,#F7FAFF)}
+  .at-row[data-on="0"] .at-when{color:#A9BBD8;border-color:var(--line-strong);background:#FBFDFF}
+  .at-mark{grid-area:mark;width:21px;height:21px;font-size:10.5px;border-radius:7px}
+  .at-name{grid-area:name;font-size:12px;font-weight:900;color:var(--text);white-space:nowrap}
+  .at-rank{grid-area:rank}
+  .at-rank.none{display:none}
+  .at-when{
+    grid-area:when;font-family:inherit;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;
+    white-space:nowrap;line-height:1.7;padding:1px 8px;border-radius:999px;
+    color:var(--s-ink,#2F5BD0);background:#fff;border:1px dashed var(--s-ring,#C9DBFF);
+    transition:background .12s,border-color .12s;
+  }
+  .at-when:hover{background:var(--s-soft,#EBF2FF);border-style:solid}
+  .at-note{
+    grid-area:note;min-width:0;width:100%;border:none;border-bottom:1px dashed var(--line-strong);
+    border-radius:0;background:transparent;padding:0 2px;font-family:inherit;
+    font-size:11.5px;font-weight:700;color:#6C7C9B;line-height:1.8;
+  }
+  .at-note::placeholder{color:#AFC0D8;font-weight:700}
+  .at-note:focus{outline:none;background:var(--blue-soft);border-bottom-style:solid;border-bottom-color:#BCD3F6;border-radius:5px 5px 0 0}
+  .at-ck{
+    grid-area:ck;flex:0 0 auto;font-family:inherit;font-size:10.5px;font-weight:900;white-space:nowrap;
+    border:1px solid var(--s-ring,#C9DBFF);background:var(--s-soft,#EBF2FF);color:var(--s-ink,#2F5BD0);
+    border-radius:999px;padding:3px 9px;line-height:1.5;
+    transition:background .12s,border-color .12s,transform .12s;
+  }
+  .at-ck:hover{filter:brightness(.97)}
+  .at-ck:active{transform:scale(.95)}
+
   @media (max-width:520px){
+    .dk-rules{margin-bottom:8px}
+    .dk-att{margin-bottom:8px}
     .dk-extras{gap:8px;margin-top:8px}
     .ex-catgrid{margin-top:7px}
+    /* 모바일 출석부 — 1줄: 이니셜·이름·직급·확인 시각 / 2줄: 메모·출석 체크 */
+    .at-row{
+      grid-template-columns:auto auto minmax(0,1fr) auto;
+      grid-template-areas:"mark name rank when" "note note note ck";
+      row-gap:5px;
+    }
+    .at-when{justify-self:end}
   }
 
   .seg{display:flex;flex-wrap:wrap;gap:5px}
@@ -1295,6 +1381,9 @@
         <button class="tool" id="btnCopy" type="button" title="대화 요약을 클립보드로 복사">
           <span aria-hidden="true">📋</span><span class="t">요약 복사</span>
         </button>
+        <button class="tool" id="btnClean" type="button" aria-label="방 청소 — 오래된 메시지 정리" title="방 청소 — 오래된 메시지를 정리해 방을 비워요">
+          <span aria-hidden="true">🧹</span><span class="t">방 청소</span>
+        </button>
         <button class="tool icon" id="btnLock" type="button" title="방 암호" aria-label="방 암호">🔒</button>
       </div>
     </div>
@@ -1313,6 +1402,12 @@
 
   <main class="chatwrap" id="chatWrap">
     <div class="chatcol" id="chatCol">
+      <!-- 🧹 방 용량이 기준(메시지 100개 · 2만 자)을 넘었을 때만 보이는 안내 배너 -->
+      <div class="cleanbar" id="cleanBar" hidden role="status">
+        <span class="cb-t">방이 기준(100개 · 2만 자)을 넘었어요. 요약 복사 후 방 청소를 해 보세요.</span>
+        <span class="cb-s" id="cleanBarStat"></span>
+        <button class="cb-btn" id="cleanBarBtn" type="button">🧹 방 청소</button>
+      </div>
       <div class="chat" id="chat" role="log" aria-live="polite" aria-relevant="additions text">
         <div class="chat-in" id="chatIn"></div>
       </div>
@@ -1418,9 +1513,36 @@
         </div>
       </div>
       <div class="dk-body">
+        <!-- 📌 운영 원칙·공지 (대시보드 최상단 — 출석부·AI 카드·플랫폼 얼음·땡 위) -->
+        <section class="dk-rules" id="dkRules" aria-label="운영 원칙 · 공지">
+          <div class="ex-sec">
+            <span class="ex-h">📌 운영 원칙 · 공지</span>
+            <span class="ex-sums" id="exCkSum"></span>
+          </div>
+          <div class="ex-card">
+            <ul class="ex-list ex-rules" id="exCkList"></ul>
+            <form class="dk-add" id="exCkForm" data-xform="ck">
+              <input class="dk-in" id="exCkIn" data-xin="ck" type="text" maxlength="140" autocomplete="off"
+                placeholder="+ 원칙 추가" aria-label="운영 원칙·공지 추가">
+              <button class="dk-addb" type="submit">추가</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 📋 AI 출석부 (운영 원칙 바로 아래 · AI 카드 위) — 5명 직급 순 -->
+        <section class="dk-att" id="dkAtt" aria-label="AI 출석부">
+          <div class="ex-sec">
+            <span class="ex-h">📋 AI 출석부</span>
+            <span class="ex-sums" id="atSum"></span>
+          </div>
+          <div class="ex-card at-card">
+            <ul class="at-list" id="atList"></ul>
+          </div>
+        </section>
+
         <div class="dk-grid" id="dkGrid"></div>
 
-        <!-- 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 (AI 카드 아래) -->
+        <!-- 🧊 플랫폼 얼음·땡 (AI 카드 아래) -->
         <div class="dk-extras" id="dkExtras">
           <section aria-label="플랫폼 얼음 · 땡">
             <div class="ex-sec">
@@ -1429,21 +1551,6 @@
             </div>
             <!-- AI 카드와 같은 폭(.dk-grid)으로 놓이는 4개 분류 블럭 -->
             <div class="dk-grid ex-catgrid" id="exCatGrid"></div>
-          </section>
-
-          <section aria-label="운영 원칙 · 공지">
-            <div class="ex-sec">
-              <span class="ex-h">📌 운영 원칙 · 공지</span>
-              <span class="ex-sums" id="exCkSum"></span>
-            </div>
-            <div class="ex-card">
-              <ul class="ex-list ex-rules" id="exCkList"></ul>
-              <form class="dk-add" id="exCkForm" data-xform="ck">
-                <input class="dk-in" id="exCkIn" data-xin="ck" type="text" maxlength="140" autocomplete="off"
-                  placeholder="+ 원칙 추가" aria-label="운영 원칙·공지 추가">
-                <button class="dk-addb" type="submit">추가</button>
-              </form>
-            </div>
           </section>
         </div>
       </div>
@@ -1562,6 +1669,26 @@
     <div class="acts2">
       <button class="btn" id="delCancel" type="button">취소</button>
       <button class="btn danger solid" id="delGo" type="button">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🧹 방 청소 확인 — 반드시 이 모달에서 고른 뒤에만 정리한다 -->
+<div class="modal" id="cleanModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cleanT">
+    <h2 id="cleanT">🧹 방 청소</h2>
+    <p class="sub" id="cleanSub">—</p>
+    <div class="clean-sum" id="cleanSum">—</div>
+    <p class="note" id="cleanNote">정리한 메시지는 <b>삭제 표시(del)</b>로 처리되어 화면·다른 기기·AI의 방에서 바로 빠지고, 되돌리기 6초 동안은 복구할 수 있어요. 요약이 필요하면 먼저 복사해 두세요.</p>
+    <div class="clean-copy">
+      <button class="btn ghost" id="cleanCopy" type="button">📋 요약 먼저 복사</button>
+    </div>
+    <div class="acts2 clean-acts">
+      <button class="btn" id="cleanKeep" type="button">최근 20개만 남기고 비우기</button>
+      <button class="btn danger" id="cleanAll" type="button">이 방 전체 비우기</button>
+    </div>
+    <div class="acts2">
+      <button class="btn primary" id="cleanCancel" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -2356,13 +2483,15 @@
       chip.title = '이 기기(localStorage)에만 저장 중이에요. 저장 방식을 눌러 확인해 보세요.';
     }
     var n = liveMsgs(r.id).length;
-    $('#roomMeta').innerHTML = '<b>' + esc(r.name) + '</b> · 메시지 ' + n + '개' + (r.pw ? ' · 🔒 잠금' : '');
+    var st = roomStats(r.id);
+    $('#roomMeta').innerHTML = '<b>' + esc(r.name) + '</b> · 메시지 ' + fmtNum(st.count) + '개 · ' + fmtNum(st.chars) + '자' + (r.pw ? ' · 🔒 잠금' : '');
     // '피클로 쓰는 중'은 AI로 접속했을 때만 — 새날이면 상태줄을 깔끔하게 둔다
     var isAi = state.as && state.as !== '새날';
     $('#asSep').hidden = !isAi;
     $('#asMeta').hidden = !isAi;
     if (isAi) $('#asMeta').innerHTML = '<b style="color:' + (SENDERS[state.as] ? SENDERS[state.as].c : '#3F5E96') + '">' + esc(state.as) + '</b>로 쓰는 중';
     renderPresence();
+    renderCleanBar();
   }
 
   function renderAll() {
@@ -2459,6 +2588,7 @@
     msgs(r.id).push(msg);
     saveLocal();
     pushRemote(r, msg);
+    if (DASH_PEOPLE.indexOf(state.as) >= 0) attAuto(state.as);   // AI가 메시지를 보내면 마지막 확인 시각도 지금으로
     input.value = '';
     autoGrow();
     attachDraft = [];
@@ -2606,6 +2736,102 @@
       if (ok) { done(); return; }
     } catch (e) {}
     fail();
+  }
+
+  /* ══════════ 🧹 방 청소 — 기준 초과 안내 · 확인 모달 · soft delete(del:true) ══════════ */
+  var CLEAN_MSG_LIMIT = 100;      // 활성 메시지 100개 이상이면 기준 초과
+  var CLEAN_CHAR_LIMIT = 20000;   // 총 글자 20,000자 이상이면 기준 초과
+  var CLEAN_KEEP = 20;            // "최근 20개만 남기고 비우기"가 남기는 최근 메시지 수
+
+  function fmtNum(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function roomStats(rid) {
+    var list = liveMsgs(rid || room().id);
+    var chars = 0;
+    list.forEach(function (m) { chars += String(m.t || '').length; });
+    return { count: list.length, chars: chars };
+  }
+  function cleanOver(st) { return !!st && (st.count >= CLEAN_MSG_LIMIT || st.chars >= CLEAN_CHAR_LIMIT); }
+
+  function renderCleanBar() {
+    var bar = $('#cleanBar'), btn = $('#btnClean');
+    var r = room();
+    var st = r ? roomStats(r.id) : null;
+    var over = cleanOver(st);
+    if (bar) bar.hidden = !over;
+    if (btn) btn.classList.toggle('over', over);
+    if (!over) return;
+    var stat = $('#cleanBarStat');
+    if (stat) stat.textContent = '지금 메시지 ' + fmtNum(st.count) + '개 · ' + fmtNum(st.chars) + '자';
+  }
+
+  function openCleanModal() {
+    var r = room();
+    if (!r) return;
+    var st = roomStats(r.id);
+    var keepN = Math.max(0, st.count - CLEAN_KEEP);
+    $('#cleanSub').innerHTML = '<b>' + esc(r.name) + '</b> 방 · 메시지 ' + fmtNum(st.count) + '개 · ' + fmtNum(st.chars) + '자';
+    var sum = $('#cleanSum');
+    if (sum) {
+      sum.innerHTML = '<b>지금 방</b> — 메시지 ' + fmtNum(st.count) + '개 · ' + fmtNum(st.chars) + '자<br>' +
+        '기준: 메시지 ' + CLEAN_MSG_LIMIT + '개 이상 또는 ' + fmtNum(CLEAN_CHAR_LIMIT) + '자 이상' +
+        (cleanOver(st) ? ' · <b style="color:#B4433B">기준 초과</b>' : ' · 아직 여유 있음') + '<br>' +
+        '최근 ' + CLEAN_KEEP + '개만 남기면 <b>' + fmtNum(keepN) + '개</b>를 정리해요.';
+    }
+    $('#cleanModal').hidden = false;
+    setTimeout(function () { $('#cleanCancel').focus(); }, 40);
+  }
+  function closeCleanModal() { $('#cleanModal').hidden = true; }
+
+  // Firestore에 del 표시를 배치 쓰기로 반영 (400개씩 나눠서 — 기존 메시지 삭제 배치와 같은 방식)
+  function cleanPushRemote(rid, list) {
+    if (!fb.ready || !fb.db || !list || !list.length) return;
+    try {
+      var col = fbRoot().doc(rid).collection('messages');
+      var items = list.slice();
+      (function send() {
+        if (!items.length) return;
+        var batch = fb.db.batch();
+        items.splice(0, 400).forEach(function (m) {
+          try { batch.set(col.doc(m.id), docData(m)); } catch (e) {}
+        });
+        batch.commit().then(send, function () {});
+      })();
+    } catch (e) {}
+  }
+
+  // mode: 'keep' = 최근 20개만 남기고 오래된 것들만 del:true · 'all' = 이 방의 모든 활성 메시지를 del:true
+  function cleanRoom(mode) {
+    var r = room();
+    if (!r) return;
+    var rid = r.id;
+    var list = liveMsgs(rid);
+    var targets = mode === 'all' ? list.slice() : list.slice(0, Math.max(0, list.length - CLEAN_KEEP));
+    closeCleanModal();
+    if (!targets.length) {
+      toast(mode === 'all' ? '비울 메시지가 없어요' : '최근 ' + CLEAN_KEEP + '개 말고는 정리할 메시지가 없어요');
+      return;
+    }
+    var ids = [];
+    targets.forEach(function (m) { m.del = true; ids.push(m.id); });
+    saveLocal();
+    cleanPushRemote(rid, targets);
+    renderAll();
+    var msg = mode === 'all'
+      ? '이 방 메시지 ' + fmtNum(ids.length) + '개를 비웠어요'
+      : '오래된 메시지 ' + fmtNum(ids.length) + '개를 정리했어요 (최근 ' + CLEAN_KEEP + '개 유지)';
+    toast(msg, '되돌리기', function () {
+      var cur = msgs(rid), restored = [];
+      ids.forEach(function (id) {
+        for (var i = 0; i < cur.length; i++) {
+          if (cur[i].id === id && cur[i].del) { cur[i].del = false; restored.push(cur[i]); break; }
+        }
+      });
+      if (!restored.length) return;
+      saveLocal();
+      cleanPushRemote(rid, restored);
+      if (currentRoomId === rid) renderAll(); else { renderTabs(); renderStatus(); }
+      toast('되돌렸어요');
+    });
   }
 
   /* ══════════ 방 만들기 · 암호 ══════════ */
@@ -2853,6 +3079,8 @@
     dashUnwatch();
     extFb.denied = true;
     extUnwatch();
+    attFb.denied = true;
+    attUnwatch();
     projFb.denied = true;
     projUnwatch();
     renderStatus();
@@ -2895,8 +3123,9 @@
       openRoomRemote();
       renderStatus();
       presenceBeat();
+      attFlush();
       if (schedView.open) { schedFb.denied = false; schedWatch(); }
-      if (dashView.open) { dashFb.denied = false; extFb.denied = false; dashWatch(); extWatch(); }
+      if (dashView.open) { dashFb.denied = false; extFb.denied = false; attFb.denied = false; dashWatch(); extWatch(); attWatch(); }
       if (projView.open) { projFb.denied = false; projWatch(); }
     });
   }
@@ -4177,13 +4406,16 @@
     dashView.open = true;
     dashFb.denied = false;
     extFb.denied = false;
+    attFb.denied = false;
     $('#dashPane').hidden = false;
     $('#btnDash').setAttribute('aria-pressed', 'true');
     renderDash();
     renderExtras();
+    renderAtt();
     renderDashSync();
     dashWatch();
     extWatch();
+    attWatch();
     applyLayout();
     if (isCoarse()) { try { $('#dashPane').scrollTop = 0; } catch (e) {} }
   }
@@ -4193,6 +4425,7 @@
     $('#btnDash').setAttribute('aria-pressed', 'false');
     dashUnwatch();
     extUnwatch();
+    attUnwatch();
     applyLayout();
     if (!isLocked(room()) && !isCoarse()) setTimeout(function () { input.focus(); }, 20);
   }
@@ -4529,6 +4762,185 @@
     });
   }
 
+  /* ══════════ 📋 AI 출석부 (대시보드 — 운영 원칙 아래 · AI 카드 위) ══════════
+     마지막 확인 시각(ms) + 한 줄 업데이트 메모. Firestore rooms/talk/dashboard/attendance · localStorage bgs.talk.attendance.v1
+     문서: { records: { 피클: { at, note }, … }, updatedAt } — REST에서도 records.피클.at/note를 바로 고칠 수 있다. */
+  var ATT_KEY = 'bgs.talk.attendance.v1';
+  var att = { v: 1, records: {}, updatedAt: 0 };
+  var attFb = { unsub: null, denied: false };
+  var attDrafts = {};        // 메모 입력 중인 글 (다시 그려도 안 잃게)
+  var attPending = {};       // 아직 원격에 못 올린 사람
+
+  function attNum(v) {
+    if (v && typeof v.toMillis === 'function') return Number(v.toMillis()) || 0;
+    return Number(v) || 0;
+  }
+  function normAtt(x) {
+    if (!x || typeof x !== 'object') return { at: 0, note: '' };
+    return {
+      at: attNum(x.at),
+      note: String(x.note == null ? '' : x.note).replace(/\s+/g, ' ').trim().slice(0, 60)
+    };
+  }
+  function attRec(p) {
+    if (!att.records[p]) att.records[p] = { at: 0, note: '' };
+    return att.records[p];
+  }
+  function attLoad() {
+    try {
+      var raw = localStorage.getItem(ATT_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+      var recs = (d.records && typeof d.records === 'object') ? d.records : {};
+      DASH_PEOPLE.forEach(function (p) { att.records[p] = normAtt(recs[p]); });
+      att.updatedAt = Number(d.updatedAt) || 0;
+    } catch (e) {}
+  }
+  function attSave() {
+    try {
+      var recs = {};
+      DASH_PEOPLE.forEach(function (p) { var r = attRec(p); recs[p] = { at: Number(r.at) || 0, note: String(r.note || '') }; });
+      localStorage.setItem(ATT_KEY, JSON.stringify({ v: 1, records: recs, updatedAt: Number(att.updatedAt) || 0 }));
+    } catch (e) { toast('저장 공간이 부족해 출석부를 저장하지 못했어요'); }
+  }
+  function attRemote() { return !!(fb.ready && fb.db && !attFb.denied); }
+  function attRef() { return fb.db.collection('rooms').doc('talk').collection('dashboard').doc('attendance'); }
+
+  // 한 사람 몫만 merge로 올린다 — 다른 사람의 기록을 덮어쓰지 않는다
+  function attPush(p) {
+    if (DASH_PEOPLE.indexOf(p) < 0 || !attRemote()) return;
+    var r = attRec(p);
+    var now = Date.now();
+    att.updatedAt = Math.max(Number(att.updatedAt) || 0, now);
+    try {
+      var one = {};
+      one[p] = { at: Number(r.at) || 0, note: String(r.note || '') };
+      attRef().set({ records: one, updatedAt: att.updatedAt }, { merge: true }).then(function () {
+        delete attPending[p];
+        attSave();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function attFlush() {
+    if (!attRemote()) return;
+    DASH_PEOPLE.forEach(function (p) { if (attPending[p]) attPush(p); });
+  }
+  function attChanged(p) {
+    attPending[p] = true;
+    att.updatedAt = Math.max(Number(att.updatedAt) || 0, Date.now());
+    attSave();
+    attPush(p);
+  }
+  function attUnwatch() {
+    try { if (attFb.unsub) attFb.unsub(); } catch (e) {}
+    attFb.unsub = null;
+  }
+  function attWatch() {
+    if (!dashView.open || !attRemote() || attFb.unsub) return;
+    try {
+      attFb.unsub = attRef().onSnapshot(function (snap) {
+        var d = snapExists(snap) ? (snap.data() || {}) : {};
+        var rr = (d.records && typeof d.records === 'object') ? d.records : {};
+        var sup = Number(d.updatedAt) || 0;
+        if (sup >= (Number(att.updatedAt) || 0)) {
+          DASH_PEOPLE.forEach(function (p) {
+            if (attPending[p]) return;             // 아직 올리는 중인 내 변경은 지킨다
+            att.records[p] = normAtt(rr[p]);
+          });
+          att.updatedAt = sup;
+          attSave();
+          if (dashView.open) renderAtt();
+        } else {
+          attFlush();
+        }
+      }, function () { attFb.denied = true; });
+    } catch (e) { attFb.denied = true; }
+  }
+
+  function attWhen(at) {
+    if (!at) return '미확인';
+    var d = new Date(at), now = new Date();
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (dayKey(at) === dayKey(Date.now())) return '오늘 ' + hm;
+    if (d.getFullYear() === now.getFullYear()) return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+    return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + hm;
+  }
+  function attExact(at) {
+    if (!at) return '아직 기록 없음';
+    var d = new Date(at);
+    var w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + w + ') ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function renderAtt() {
+    var list = $('#atList');
+    if (!list) return;
+    var ae = document.activeElement, focusP = null, caret = null;
+    if (ae && ae.getAttribute && ae.getAttribute('data-atnote')) {
+      focusP = ae.getAttribute('data-atnote');
+      try { caret = ae.selectionStart; } catch (e) {}
+    }
+    var today = 0;
+    var html = DASH_PEOPLE.map(function (p) {
+      var r = attRec(p);
+      var s = SENDERS[p] || SHARED_P;
+      var on = r.at > 0;
+      if (on && dayKey(r.at) === dayKey(Date.now())) today++;
+      var note = Object.prototype.hasOwnProperty.call(attDrafts, p) ? attDrafts[p] : r.note;
+      var when = attWhen(r.at), exact = attExact(r.at);
+      return '<li class="at-row' + (state.as === p ? ' me' : '') + '" data-ap="' + esc(p) + '" data-on="' + (on ? '1' : '0') + '" style="' + whoVars(p) + '">' +
+        '<span class="dk-mark at-mark" aria-hidden="true">' + esc(s.mark || p.charAt(0)) + '</span>' +
+        '<span class="at-name">' + esc(p) + '</span>' +
+        (DASH_RANK[p] ? '<span class="dk-rank at-rank">' + esc(DASH_RANK[p]) + '</span>' : '<span class="at-rank none" aria-hidden="true"></span>') +
+        '<button class="at-when" type="button" data-attwhen="' + esc(p) + '" title="' + esc(exact) + '" aria-label="' + esc(p) + ' 마지막 확인 ' + esc(exact) + ' — 눌러서 정확한 시각 보기">' + esc(when) + '</button>' +
+        '<input class="at-note" type="text" data-atnote="' + esc(p) + '" maxlength="60" autocomplete="off" value="' + esc(note) + '" placeholder="업데이트 메모" aria-label="' + esc(p) + ' 업데이트 메모">' +
+        '<button class="at-ck" type="button" data-atck="' + esc(p) + '" title="지금 시각으로 출석 체크">✓ 출석 체크</button>' +
+      '</li>';
+    }).join('');
+    list.innerHTML = html;
+    var sum = $('#atSum');
+    if (sum) sum.innerHTML = '<span class="ex-sum att' + (today === DASH_PEOPLE.length ? ' done' : '') + '">오늘 출석 ' + today + ' / ' + DASH_PEOPLE.length + '</span>';
+    if (focusP) {
+      var back = list.querySelector('[data-atnote="' + focusP.replace(/"/g, '\\"') + '"]');
+      if (back) { try { back.focus(); if (caret != null) back.setSelectionRange(caret, caret); } catch (e) {} }
+    }
+  }
+
+  // 지금 시각으로 출석 체크 — 입력칸에 적어 둔 한 줄 메모도 함께 저장
+  function attCheckIn(p) {
+    if (DASH_PEOPLE.indexOf(p) < 0) return;
+    var r = attRec(p);
+    var list = $('#atList'), inp = null;
+    if (list) {
+      var all = list.querySelectorAll('[data-atnote]');
+      for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-atnote') === p) inp = all[i];
+    }
+    if (inp) r.note = String(inp.value == null ? '' : inp.value).replace(/\s+/g, ' ').trim().slice(0, 60);
+    else if (Object.prototype.hasOwnProperty.call(attDrafts, p)) r.note = String(attDrafts[p]).replace(/\s+/g, ' ').trim().slice(0, 60);
+    delete attDrafts[p];
+    r.at = Date.now();
+    attChanged(p);
+    renderAtt();
+    toast(p + ' 출석 체크 — ' + attWhen(r.at));
+  }
+  function attSetNote(p, text) {
+    if (DASH_PEOPLE.indexOf(p) < 0) return '';
+    var v = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, 60);
+    delete attDrafts[p];
+    var r = attRec(p);
+    if (v !== r.note) { r.note = v; attChanged(p); }
+    return v;
+  }
+  // ?as=AI로 방을 열거나 그 AI가 메시지를 보내면 마지막 확인 시각을 지금으로 (메모는 그대로)
+  function attAuto(p) {
+    if (DASH_PEOPLE.indexOf(p) < 0) return;
+    attRec(p).at = Date.now();
+    attChanged(p);
+    if (dashView.open) renderAtt();
+  }
+
   /* ══════════ 이벤트 ══════════ */
   function bind() {
     $('#roomTabs').addEventListener('click', function (e) {
@@ -4572,6 +4984,12 @@
     chat.addEventListener('scroll', function () { if (pickState.open) closePicker(); });
 
     $('#btnCopy').addEventListener('click', function () { copyText(buildSummary()); });
+    $('#btnClean').addEventListener('click', openCleanModal);
+    $('#cleanBarBtn').addEventListener('click', openCleanModal);
+    $('#cleanCopy').addEventListener('click', function () { copyText(buildSummary(), '요약을 복사했어요'); });
+    $('#cleanKeep').addEventListener('click', function () { cleanRoom('keep'); });
+    $('#cleanAll').addEventListener('click', function () { cleanRoom('all'); });
+    $('#cleanCancel').addEventListener('click', closeCleanModal);
     $('#btnLock').addEventListener('click', openLockModal);
     $('#syncChip').addEventListener('click', showInfo);
 
@@ -4751,16 +5169,22 @@
       if (!i) return;
       dashDrafts[i.getAttribute('data-din')] = i.value;
     });
-    /* ── 대시보드 확장 — 플랫폼 얼음·땡 · 운영 원칙·공지 ── */
-    $('#dkExtras').addEventListener('click', function (e) {
+    /* ── 대시보드 확장 — 운영 원칙·공지(최상단) · AI 출석부(그 아래) · 플랫폼 얼음·땡(AI 카드 아래) — 한 패널에서 함께 위임 ── */
+    $('#dashPane').addEventListener('click', function (e) {
       var b;
+      if ((b = e.target.closest('[data-atck]'))) { attCheckIn(b.getAttribute('data-atck')); return; }
+      if ((b = e.target.closest('[data-attwhen]'))) {
+        var ap = b.getAttribute('data-attwhen');
+        toast(ap + ' 마지막 확인 — ' + attExact(attRec(ap).at));
+        return;
+      }
       if ((b = e.target.closest('[data-xtog]'))) { togglePlat(b.getAttribute('data-xtog')); return; }
       if ((b = e.target.closest('[data-xdel]'))) { delPlat(b.getAttribute('data-xdel')); return; }
       if ((b = e.target.closest('[data-rledit]'))) { startRuleEdit(b.getAttribute('data-rledit')); return; }
       if ((b = e.target.closest('[data-rlsave]'))) { saveRuleEdit(b.getAttribute('data-rlsave')); return; }
       if ((b = e.target.closest('[data-cdel]'))) { delCheck(b.getAttribute('data-cdel')); return; }
     });
-    $('#dkExtras').addEventListener('submit', function (e) {
+    $('#dashPane').addEventListener('submit', function (e) {
       var f = e.target.closest('[data-xform]');
       if (!f) return;
       e.preventDefault();
@@ -4769,9 +5193,11 @@
       if (kind === 'ck') addRule(inp ? inp.value : '');
       else addPlatform(kind.indexOf('c:') === 0 ? kind.slice(2) : '', inp ? inp.value : '');
     });
-    $('#dkExtras').addEventListener('input', function (e) {
+    $('#dashPane').addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      var an = t.getAttribute('data-atnote');
+      if (an != null) { attDrafts[an] = t.value; return; }
       var rid = t.getAttribute('data-rlin');
       if (rid) { if (exRuleEdit && exRuleEdit.id === rid) exRuleEdit.text = t.value; return; }
       var mid = t.getAttribute('data-xmemo');
@@ -4781,15 +5207,23 @@
       if (kin === 'ck') exDrafts.ck = t.value;
       else if (kin.indexOf('c:') === 0) exDrafts.plat[kin.slice(2)] = t.value;
     });
-    $('#dkExtras').addEventListener('change', function (e) {
+    $('#dashPane').addEventListener('change', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      var an = t.getAttribute('data-atnote');
+      if (an != null) { attSetNote(an, t.value); return; }
       var mid = t.getAttribute('data-xmemo');
       if (mid) setPlatMemo(mid, t.value);
     });
-    $('#dkExtras').addEventListener('keydown', function (e) {
+    $('#dashPane').addEventListener('keydown', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      var an = t.getAttribute('data-atnote');
+      if (an != null) {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); t.value = attSetNote(an, t.value); t.blur(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); delete attDrafts[an]; t.value = attRec(an).note; t.blur(); }
+        return;
+      }
       var rid = t.getAttribute('data-rlin');
       if (rid) {
         if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveRuleEdit(rid); }
@@ -5056,7 +5490,7 @@
       if (e.key === 'Enter') { e.preventDefault(); confirmDel(); }
     });
 
-    ['roomModal', 'lockModal', 'infoModal', 'copyModal', 'delModal', 'itemModal', 'ddayModal'].forEach(function (id) {
+    ['roomModal', 'lockModal', 'infoModal', 'copyModal', 'delModal', 'itemModal', 'ddayModal', 'cleanModal'].forEach(function (id) {
       $('#' + id).addEventListener('click', function (e) {
         if (e.target === this) this.hidden = true;
       });
@@ -5066,7 +5500,7 @@
       if (lightboxOpen()) { closeLightbox(); return; }
       if ($('#attachMenu') && !$('#attachMenu').hidden) { closeAttachMenu(); return; }
       if (pickState.open) { closePicker(); return; }
-      var modals = ['roomModal', 'lockModal', 'infoModal', 'copyModal', 'delModal', 'itemModal', 'ddayModal', 'projModal'];
+      var modals = ['roomModal', 'lockModal', 'infoModal', 'copyModal', 'delModal', 'itemModal', 'ddayModal', 'projModal', 'cleanModal'];
       var open = modals.filter(function (id) { return !$('#' + id).hidden; });
       if (open.length) { open.forEach(function (id) { $('#' + id).hidden = true; }); return; }
       if (schedView.open) closeWeek();
@@ -5133,6 +5567,14 @@
       extras.platforms = mergeList(keepP, extras.platforms, normPlat);
       extras.checklist = mergeList(keepC, extras.checklist, normCheck);
       if (dashView.open) renderExtras();
+    });
+
+    // 같은 기기 다른 탭에서 출석부를 고쳐도 바로 반영 (로컬 폴백)
+    window.addEventListener('storage', function (e) {
+      if (e.key !== ATT_KEY) return;
+      att.records = {};
+      attLoad();
+      if (dashView.open) renderAtt();
     });
 
     window.addEventListener('resize', function () { autoGrow(); if (pickState.open) closePicker(); closeAttachMenu(); applyLayout(); });
@@ -5945,6 +6387,7 @@
     loadSched();
     loadDash();
     loadExtras();
+    attLoad();
     loadProj();
     loadLayout();
     schedView.monday = mondayOf(Date.now());
@@ -5976,6 +6419,9 @@
       unlocked.push(room().id + ':' + room().pw);
       saveUnlocked();
     }
+
+    // ?as=AI(피클 등)로 방을 열면 그 AI의 마지막 확인 시각을 지금으로 자동 기록
+    if (DASH_PEOPLE.indexOf(state.as) >= 0) attAuto(state.as);
 
     bind();
     renderAll();
