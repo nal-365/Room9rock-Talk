@@ -885,8 +885,8 @@
   @media (min-width:1180px){
     /* AI 5인 카드는 한 줄 5열 — 아래 분류 블럭 4개는 같은 폭 안에서 4열 */
     .dk-grid{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
-    .dk-rules{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
-    .dk-att{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
+    /* 운영 원칙 · 출석부 2열 행도 카드 줄과 같은 폭 안에 맞춘다 */
+    .dk-toprow{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
     .ex-catgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
   @media (max-width:520px){
@@ -900,8 +900,15 @@
   }
 
   /* ── 📊 대시보드 확장 — 📌 운영 원칙·공지(최상단) · 📋 AI 출석부(그 아래) · 🧊 플랫폼 얼음·땡(AI 카드 아래) ── */
-  .dk-rules{min-width:0;margin-bottom:10px}
-  .dk-att{min-width:0;margin-bottom:10px}
+  /* 📌 운영 원칙 · 📋 AI 출석부 — 한 행 2열(좌: 운영 원칙 · 우: AI 출석부). 좁아지면 1열로 접힌다 */
+  .dk-toprow{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch;
+    min-width:0;margin-bottom:10px;
+  }
+  .dk-toprow > .dk-rules,
+  .dk-toprow > .dk-att{min-width:0;margin-bottom:0;display:flex;flex-direction:column}
+  .dk-toprow > .dk-rules > .ex-card,
+  .dk-toprow > .dk-att > .ex-card{flex:1 1 auto}
   .dk-extras{display:flex;flex-direction:column;gap:9px;margin-top:10px}
   .ex-card{
     min-width:0;display:flex;flex-direction:column;
@@ -1000,13 +1007,13 @@
   .ex-rsave:hover{background:#DEEAFF}
   .ex-sum.rule{border-color:#CFDFFA;background:var(--blue-soft);color:var(--blue-ink)}
 
-  /* 📋 AI 출석부 — 5명 직급 순 컴팩트 행 (이니셜 · 이름 · 직급 · 마지막 확인 · 메모 · ✓ 출석 체크) */
+  /* 📋 AI 출석부 — 5명 직급 순 컴팩트 행 (이니셜 · 이름 · 직급 · 마지막 확인 · ✓ 출석 체크) */
   .at-card{padding:6px 8px 7px}
   .at-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
   .at-row{
     display:grid;align-items:center;gap:6px;min-width:0;
-    grid-template-columns:auto auto auto auto minmax(0,1fr) auto;
-    grid-template-areas:"mark name rank when note ck";
+    grid-template-columns:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"mark name rank when ck";
     border:1px dashed var(--line);border-radius:10px;background:#FCFDFF;padding:4px 6px;
   }
   .at-row:hover{border-color:#BCD3F6;background:#FAFCFF}
@@ -1017,21 +1024,14 @@
   .at-rank{grid-area:rank;justify-self:start}
   .at-rank.none{display:none}
   .at-when{
-    grid-area:when;font-family:inherit;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;
+    grid-area:when;justify-self:start;font-family:inherit;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;
     white-space:nowrap;line-height:1.7;padding:1px 8px;border-radius:999px;
     color:var(--s-ink,#2F5BD0);background:#fff;border:1px dashed var(--s-ring,#C9DBFF);
     transition:background .12s,border-color .12s;
   }
   .at-when:hover{background:var(--s-soft,#EBF2FF);border-style:solid}
-  .at-note{
-    grid-area:note;min-width:0;width:100%;border:none;border-bottom:1px dashed var(--line-strong);
-    border-radius:0;background:transparent;padding:0 2px;font-family:inherit;
-    font-size:11.5px;font-weight:700;color:#6C7C9B;line-height:1.8;
-  }
-  .at-note::placeholder{color:#AFC0D8;font-weight:700}
-  .at-note:focus{outline:none;background:var(--blue-soft);border-bottom-style:solid;border-bottom-color:#BCD3F6;border-radius:5px 5px 0 0}
   .at-ck{
-    grid-area:ck;flex:0 0 auto;font-family:inherit;font-size:10.5px;font-weight:900;white-space:nowrap;
+    grid-area:ck;justify-self:end;flex:0 0 auto;font-family:inherit;font-size:10.5px;font-weight:900;white-space:nowrap;
     border:1px solid var(--s-ring,#C9DBFF);background:var(--s-soft,#EBF2FF);color:var(--s-ink,#2F5BD0);
     border-radius:999px;padding:3px 9px;line-height:1.5;
     transition:background .12s,border-color .12s,transform .12s;
@@ -1039,18 +1039,16 @@
   .at-ck:hover{filter:brightness(.97)}
   .at-ck:active{transform:scale(.95)}
 
+  @media (max-width:760px){
+    /* 좁은 화면 — 운영 원칙 · 출석부는 1열로 세로로 */
+    .dk-toprow{grid-template-columns:minmax(0,1fr)}
+  }
   @media (max-width:520px){
-    .dk-rules{margin-bottom:8px}
-    .dk-att{margin-bottom:8px}
+    .dk-toprow{gap:7px;margin-bottom:8px}
     .dk-extras{gap:8px;margin-top:8px}
     .ex-catgrid{margin-top:7px}
-    /* 모바일 출석부 — 1줄: 이니셜·이름·직급·확인 시각 / 2줄: 메모·출석 체크 */
-    .at-row{
-      grid-template-columns:auto auto minmax(0,1fr) auto;
-      grid-template-areas:"mark name rank when" "note note note ck";
-      row-gap:5px;
-    }
-    .at-when{justify-self:end}
+    /* 모바일 출석부 — 한 줄: 이니셜·이름·직급·확인 시각 … ✓ 출석 체크 */
+    .at-row{gap:5px}
   }
 
   .seg{display:flex;flex-wrap:wrap;gap:5px}
@@ -1275,8 +1273,9 @@
   .chatwrap.split > .dashpane:not([hidden]){
     position:relative;inset:auto;flex:1 1 auto;min-width:0;border-top:none;
   }
-  /* 보드가 좁아지므로 AI 카드·얼음땡 블럭은 2열로 접는다 */
+  /* 보드가 좁아지므로 AI 카드·얼음땡 블럭은 2열로 접고, 운영 원칙·출석부는 1열로 세운다 */
   .chatwrap.split .dk-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:0;padding-right:0}
+  .chatwrap.split .dk-toprow{grid-template-columns:minmax(0,1fr);padding-left:0;padding-right:0}
   .chatwrap.split .wk-list{padding-left:12px;padding-right:12px}
   .chatwrap.split .dk-body{padding:9px 10px}
   .chatwrap.split .dk-h,.chatwrap.split .wk-h{font-size:13px}
@@ -1513,32 +1512,33 @@
         </div>
       </div>
       <div class="dk-body">
-        <!-- 📌 운영 원칙·공지 (대시보드 최상단 — 출석부·AI 카드·플랫폼 얼음·땡 위) -->
-        <section class="dk-rules" id="dkRules" aria-label="운영 원칙 · 공지">
-          <div class="ex-sec">
-            <span class="ex-h">📌 운영 원칙 · 공지</span>
-            <span class="ex-sums" id="exCkSum"></span>
-          </div>
-          <div class="ex-card">
-            <ul class="ex-list ex-rules" id="exCkList"></ul>
-            <form class="dk-add" id="exCkForm" data-xform="ck">
-              <input class="dk-in" id="exCkIn" data-xin="ck" type="text" maxlength="140" autocomplete="off"
-                placeholder="+ 원칙 추가" aria-label="운영 원칙·공지 추가">
-              <button class="dk-addb" type="submit">추가</button>
-            </form>
-          </div>
-        </section>
+        <!-- 📌 운영 원칙·공지 · 📋 AI 출석부 — 한 행 2열(좌: 운영 원칙 · 우: AI 출석부), 좁으면 1열로 (AI 카드·플랫폼 얼음·땡 위) -->
+        <div class="dk-toprow" id="dkTopRow">
+          <section class="dk-rules" id="dkRules" aria-label="운영 원칙 · 공지">
+            <div class="ex-sec">
+              <span class="ex-h">📌 운영 원칙 · 공지</span>
+              <span class="ex-sums" id="exCkSum"></span>
+            </div>
+            <div class="ex-card">
+              <ul class="ex-list ex-rules" id="exCkList"></ul>
+              <form class="dk-add" id="exCkForm" data-xform="ck">
+                <input class="dk-in" id="exCkIn" data-xin="ck" type="text" maxlength="140" autocomplete="off"
+                  placeholder="+ 원칙 추가" aria-label="운영 원칙·공지 추가">
+                <button class="dk-addb" type="submit">추가</button>
+              </form>
+            </div>
+          </section>
 
-        <!-- 📋 AI 출석부 (운영 원칙 바로 아래 · AI 카드 위) — 5명 직급 순 -->
-        <section class="dk-att" id="dkAtt" aria-label="AI 출석부">
-          <div class="ex-sec">
-            <span class="ex-h">📋 AI 출석부</span>
-            <span class="ex-sums" id="atSum"></span>
-          </div>
-          <div class="ex-card at-card">
-            <ul class="at-list" id="atList"></ul>
-          </div>
-        </section>
+          <section class="dk-att" id="dkAtt" aria-label="AI 출석부">
+            <div class="ex-sec">
+              <span class="ex-h">📋 AI 출석부</span>
+              <span class="ex-sums" id="atSum"></span>
+            </div>
+            <div class="ex-card at-card">
+              <ul class="at-list" id="atList"></ul>
+            </div>
+          </section>
+        </div>
 
         <div class="dk-grid" id="dkGrid"></div>
 
@@ -3142,7 +3142,9 @@
         var seen = {};
         list.forEach(function (m) { seen[m.id] = m; });
         var changed = false;
+        var snapIds = {};
         snap.forEach(function (doc) {
+          snapIds[doc.id] = true;
           var d = doc.data() || {};
           var ex = seen[doc.id];
           if (!ex) {
@@ -3161,6 +3163,15 @@
             }
           }
         });
+        // 서버 스냅샷(캐시 아님)에서 완전히 삭제(hard delete)된 원격 메시지는 이 기기 목록에서도 뺀다
+        // — 아직 서버에 올라가지 않은 로컬 메시지(!m.remote)는 그대로 둔다
+        var fromCache = !!(snap.metadata && snap.metadata.fromCache);
+        if (!fromCache) {
+          for (var si = list.length - 1; si >= 0; si--) {
+            var sm = list[si];
+            if (sm.remote === true && !snapIds[sm.id]) { list.splice(si, 1); changed = true; }
+          }
+        }
         if (changed && currentRoomId === rid) { saveLocal(); renderChat(); renderTabs(); renderStatus(); }
         // 이 기기에만 있던 메시지를 원격으로 올린다 (id 가 같아 중복되지 않음)
         var push = msgs(rid).filter(function (m) { return !m.remote; });
@@ -4762,13 +4773,13 @@
     });
   }
 
-  /* ══════════ 📋 AI 출석부 (대시보드 — 운영 원칙 아래 · AI 카드 위) ══════════
-     마지막 확인 시각(ms) + 한 줄 업데이트 메모. Firestore rooms/talk/dashboard/attendance · localStorage bgs.talk.attendance.v1
-     문서: { records: { 피클: { at, note }, … }, updatedAt } — REST에서도 records.피클.at/note를 바로 고칠 수 있다. */
+  /* ══════════ 📋 AI 출석부 (대시보드 — 운영 원칙과 한 행 위 · AI 카드 위) ══════════
+     마지막 확인 시각(ms). Firestore rooms/talk/dashboard/attendance · localStorage bgs.talk.attendance.v1
+     문서: { records: { 피클: { at, note }, … }, updatedAt } — REST에서도 records.피클.at을 바로 고칠 수 있다.
+     업데이트 메모 입력칸은 빠졌다 — 기존 문서에 남아 있는 note 값은 지우지 않고 그대로 보존만 한다. */
   var ATT_KEY = 'bgs.talk.attendance.v1';
   var att = { v: 1, records: {}, updatedAt: 0 };
   var attFb = { unsub: null, denied: false };
-  var attDrafts = {};        // 메모 입력 중인 글 (다시 그려도 안 잃게)
   var attPending = {};       // 아직 원격에 못 올린 사람
 
   function attNum(v) {
@@ -4877,63 +4888,36 @@
   function renderAtt() {
     var list = $('#atList');
     if (!list) return;
-    var ae = document.activeElement, focusP = null, caret = null;
-    if (ae && ae.getAttribute && ae.getAttribute('data-atnote')) {
-      focusP = ae.getAttribute('data-atnote');
-      try { caret = ae.selectionStart; } catch (e) {}
-    }
     var today = 0;
     var html = DASH_PEOPLE.map(function (p) {
       var r = attRec(p);
       var s = SENDERS[p] || SHARED_P;
       var on = r.at > 0;
       if (on && dayKey(r.at) === dayKey(Date.now())) today++;
-      var note = Object.prototype.hasOwnProperty.call(attDrafts, p) ? attDrafts[p] : r.note;
       var when = attWhen(r.at), exact = attExact(r.at);
       return '<li class="at-row' + (state.as === p ? ' me' : '') + '" data-ap="' + esc(p) + '" data-on="' + (on ? '1' : '0') + '" style="' + whoVars(p) + '">' +
         '<span class="dk-mark at-mark" aria-hidden="true">' + esc(s.mark || p.charAt(0)) + '</span>' +
         '<span class="at-name">' + esc(p) + '</span>' +
         (DASH_RANK[p] ? '<span class="dk-rank at-rank">' + esc(DASH_RANK[p]) + '</span>' : '<span class="at-rank none" aria-hidden="true"></span>') +
         '<button class="at-when" type="button" data-attwhen="' + esc(p) + '" title="' + esc(exact) + '" aria-label="' + esc(p) + ' 마지막 확인 ' + esc(exact) + ' — 눌러서 정확한 시각 보기">' + esc(when) + '</button>' +
-        '<input class="at-note" type="text" data-atnote="' + esc(p) + '" maxlength="60" autocomplete="off" value="' + esc(note) + '" placeholder="업데이트 메모" aria-label="' + esc(p) + ' 업데이트 메모">' +
         '<button class="at-ck" type="button" data-atck="' + esc(p) + '" title="지금 시각으로 출석 체크">✓ 출석 체크</button>' +
       '</li>';
     }).join('');
     list.innerHTML = html;
     var sum = $('#atSum');
     if (sum) sum.innerHTML = '<span class="ex-sum att' + (today === DASH_PEOPLE.length ? ' done' : '') + '">오늘 출석 ' + today + ' / ' + DASH_PEOPLE.length + '</span>';
-    if (focusP) {
-      var back = list.querySelector('[data-atnote="' + focusP.replace(/"/g, '\\"') + '"]');
-      if (back) { try { back.focus(); if (caret != null) back.setSelectionRange(caret, caret); } catch (e) {} }
-    }
   }
 
-  // 지금 시각으로 출석 체크 — 입력칸에 적어 둔 한 줄 메모도 함께 저장
+  // 지금 시각으로 출석 체크
   function attCheckIn(p) {
     if (DASH_PEOPLE.indexOf(p) < 0) return;
     var r = attRec(p);
-    var list = $('#atList'), inp = null;
-    if (list) {
-      var all = list.querySelectorAll('[data-atnote]');
-      for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-atnote') === p) inp = all[i];
-    }
-    if (inp) r.note = String(inp.value == null ? '' : inp.value).replace(/\s+/g, ' ').trim().slice(0, 60);
-    else if (Object.prototype.hasOwnProperty.call(attDrafts, p)) r.note = String(attDrafts[p]).replace(/\s+/g, ' ').trim().slice(0, 60);
-    delete attDrafts[p];
     r.at = Date.now();
     attChanged(p);
     renderAtt();
     toast(p + ' 출석 체크 — ' + attWhen(r.at));
   }
-  function attSetNote(p, text) {
-    if (DASH_PEOPLE.indexOf(p) < 0) return '';
-    var v = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, 60);
-    delete attDrafts[p];
-    var r = attRec(p);
-    if (v !== r.note) { r.note = v; attChanged(p); }
-    return v;
-  }
-  // ?as=AI로 방을 열거나 그 AI가 메시지를 보내면 마지막 확인 시각을 지금으로 (메모는 그대로)
+  // ?as=AI로 방을 열거나 그 AI가 메시지를 보내면 마지막 확인 시각을 지금으로
   function attAuto(p) {
     if (DASH_PEOPLE.indexOf(p) < 0) return;
     attRec(p).at = Date.now();
@@ -5196,8 +5180,6 @@
     $('#dashPane').addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
-      var an = t.getAttribute('data-atnote');
-      if (an != null) { attDrafts[an] = t.value; return; }
       var rid = t.getAttribute('data-rlin');
       if (rid) { if (exRuleEdit && exRuleEdit.id === rid) exRuleEdit.text = t.value; return; }
       var mid = t.getAttribute('data-xmemo');
@@ -5210,20 +5192,12 @@
     $('#dashPane').addEventListener('change', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
-      var an = t.getAttribute('data-atnote');
-      if (an != null) { attSetNote(an, t.value); return; }
       var mid = t.getAttribute('data-xmemo');
       if (mid) setPlatMemo(mid, t.value);
     });
     $('#dashPane').addEventListener('keydown', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
-      var an = t.getAttribute('data-atnote');
-      if (an != null) {
-        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); t.value = attSetNote(an, t.value); t.blur(); }
-        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); delete attDrafts[an]; t.value = attRec(an).note; t.blur(); }
-        return;
-      }
       var rid = t.getAttribute('data-rlin');
       if (rid) {
         if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveRuleEdit(rid); }
