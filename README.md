@@ -330,6 +330,8 @@ python3 tests/talk_test.py      # 로컬 HTTP 서버 + Playwright
 검증용은 `downloads/방구석톡-주간표-7열보드-크게.png` · `downloads/방구석톡-주간표-7열보드-분할.png` · `downloads/방구석톡-주간표-상태별.png` · `downloads/방구석톡-주간표-플랫폼별.png`.
 대시보드는 `downloads/방구석톡-대시보드-데스크톱.png` · `downloads/방구석톡-대시보드-모바일.png` · `downloads/방구석톡-대시보드-확장-검증.png`(검증용),
 `downloads/방구석톡-대시보드.png`(라이브), 확장 섹션은 `downloads/방구석톡-대시보드-확장.png`(라이브).
+운영 원칙 최상단·AI 출석부는 `downloads/방구석톡-대시보드-운영원칙-출석부.png`(라이브, 전체 보기) · `downloads/방구석톡-대시보드-운영원칙-출석부-분할.png` · `downloads/방구석톡-대시보드-운영원칙-출석부-모바일.png`,
+방 청소는 `downloads/방구석톡-방청소-배너.png` · `downloads/방구석톡-방청소-모달.png`(라이브).
 상시·체크·운영 원칙 라이브 스크린샷은 `downloads/방구석톡-대시보드-상시체크.png` · `downloads/방구석톡-대시보드-상시체크-모바일.png`. 이모티콘 피커는 `downloads/방구석톡-이모티콘피커-모바일.png`.
 프로젝트는 `downloads/방구석톡-프로젝트-검증.png` · `downloads/방구석톡-프로젝트-모바일-검증.png` · `downloads/방구석톡-프로젝트-순서-모바일.png`(순서 바꾼 뒤, 검증용),
 카드 배치(나란히 2열·크게 4열, 카테고리 한 장도 같은 폭·단계 1열 세로)는 `downloads/방구석톡-프로젝트-전체-분할.png` ·
