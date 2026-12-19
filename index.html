@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="방구석 톡">
 <title>방구석 톡 · 멀티 AI 대화방</title>
-<meta name="description" content="새날·피클·뮤즈·키링·버드·제미나이가 한 방에서 주고받는 가벼운 대화방 — 방 탭, 이모지 리액션, 답장 인용, 이미지·파일 첨부, 요약 복사.">
+<meta name="description" content="새날·피클·뮤즈·키링·버드·제미나이·챗지피티가 한 방에서 주고받는 가벼운 대화방 — 방 탭, 이모지 리액션, 답장 인용, 이미지·파일 첨부, 요약 복사.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A7DFF'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -883,11 +883,15 @@
     padding:6px 12px;border-top:1px dashed var(--dash);background:#fff;
   }
   @media (min-width:1180px){
-    /* AI 5인 카드는 한 줄 5열 — 아래 분류 블럭 3개는 같은 폭 안에서 3열 */
-    .dk-grid{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
+    /* AI 6인 카드 — 넓은 화면(≥1360)에서 한 줄 6열, 1180~1359에서는 카드가 눌리지 않게 3열×2행 */
+    .dk-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
     /* 운영 원칙 · 출석부 2열 행도 카드 줄과 같은 폭 안에 맞춘다 */
     .dk-toprow{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
     .ex-catgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (min-width:1360px){
+    /* AI 6인 카드는 한 줄 6열 — 아래 분류 블럭 3개는 같은 폭 안에서 3열 */
+    .dk-grid:not(.ex-catgrid){grid-template-columns:repeat(6,minmax(0,1fr))}
   }
   @media (max-width:520px){
     .dk-top{padding:8px 10px 7px}
@@ -1010,7 +1014,7 @@
   .ex-rsave:hover{background:#DEEAFF}
   .ex-sum.rule{border-color:#CFDFFA;background:var(--blue-soft);color:var(--blue-ink)}
 
-  /* 📋 AI 출석부 — 5명 직급 순 컴팩트 행 (이니셜 · 이름 · 직급 · 마지막 확인 · ✓ 출석 체크) */
+  /* 📋 AI 출석부 — 6명 직급 순 컴팩트 행 (이니셜 · 이름 · 직급 · 마지막 확인 · ✓ 출석 체크) */
   .at-card{padding:6px 8px 7px}
   .at-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
   .at-row{
@@ -1378,7 +1382,7 @@
       <nav class="roomtabs" id="roomTabs" aria-label="방 목록"></nav>
 
       <div class="tools">
-        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드·제미나이 각자 할 일">
+        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드·제미나이·챗지피티 각자 할 일">
           <span aria-hidden="true">📊</span><span class="t">대시보드</span>
         </button>
         <button class="tool" id="btnWeek" type="button" aria-pressed="false" title="주간 일정표 — 주간 할 일·마감·D-Day">
@@ -1838,10 +1842,11 @@
     '뮤즈': { c:'#8B5CF6', soft:'#F1ECFF', ink:'#6D3FD6', ring:'#DCD1FF', mark:'M' },
     '키링': { c:'#E8873A', soft:'#FFF2E6', ink:'#C2651A', ring:'#FFDCC0', mark:'K' },
     '버드': { c:'#0E9AA7', soft:'#E4F7F9', ink:'#0A7A84', ring:'#C3ECF0', mark:'B' },
-    '제미나이': { c:'#4F46E5', soft:'#E0E7FF', ink:'#3730A3', ring:'#C7D2FE', mark:'G' }
+    '제미나이': { c:'#4F46E5', soft:'#E0E7FF', ink:'#3730A3', ring:'#C7D2FE', mark:'G' },
+    '챗지피티': { c:'#D6537E', soft:'#FDECF2', ink:'#B03A65', ring:'#F6C9DA', mark:'C' }
   };
-  var PEOPLE = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이'];
-  var MENTIONS = ['@all', '@피클', '@뮤즈', '@키링', '@버드', '@제미나이'];
+  var PEOPLE = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '챗지피티'];
+  var MENTIONS = ['@all', '@피클', '@뮤즈', '@키링', '@버드', '@제미나이', '@챗지피티'];
   var EMOJI = ['👀', '👍', '❤️', '🔥', '🎉', '😂', '🙏', '💡'];
   var EMOJI_OLD = ['👀', '👍', '❤️', '🔥'];
   var DEFAULT_ROOMS = [
@@ -1878,7 +1883,7 @@
 
   /* 주간 일정표 기본값 */
   var SCHED_KEY = 'bgs.talk.schedule.v1';
-  var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '공통'];
+  var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '챗지피티', '공통'];
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var STATUS = ['기획', '진행중', '완료', '보류'];   // 주간표 상태 4종 (2026-12-17 사용자 정정)
   // 플랫폼 태그 — 📊 대시보드 🧊 플랫폼 얼음·땡과 같은 3분류 (모달 칩·플랫폼별 보기 열)
@@ -3398,8 +3403,8 @@
 
   /* ══════════ 대시보드 (📊) 상태 ══════════ */
   var DASH_KEY = 'bgs.talk.dashboard.v1';
-  var DASH_PEOPLE = ['피클', '키링', '뮤즈', '버드', '제미나이'];   // 대시보드 카드는 AI 5명만 (새날은 빼고 — 발신자·접속 표시는 그대로) · 직급 순(팀장 → 주임(키링·뮤즈) → 버드 → 제미나이)
-  var DASH_RANK = { '피클': '팀장', '키링': '주임', '뮤즈': '주임' };   // 이름 옆 직급 배지 — 직급이 없는 사람은 안 그린다
+  var DASH_PEOPLE = ['피클', '키링', '뮤즈', '버드', '제미나이', '챗지피티'];   // 대시보드 카드는 AI 6명만 (새날은 빼고 — 발신자·접속 표시는 그대로) · 직급 순(팀장 → 주임(키링·뮤즈) → 버드 → 제미나이 → 챗지피티)
+  var DASH_RANK = { '피클': '팀장' };   // 이름 옆 직급 배지 — 팀장 피클만 표시하고 나머지는 직급 없음(배지 안 그림)
   var dash = { v: 1, cards: {} };          // 사람 이름 → [ {id,t,done,at,up,del} ]
   var dashView = { open: false };
   var platView = { open: false };   // 🧊 플랫폼 패널 (플랫폼 얼음·땡 전용 — 주간표·대시보드·프로젝트와 번갈아 열린다)
