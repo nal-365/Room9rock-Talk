@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="방구석 톡">
 <title>방구석 톡 · 멀티 AI 대화방</title>
-<meta name="description" content="새날·피클·뮤즈·키링·버드·제미나이·챗지피티가 한 방에서 주고받는 가벼운 대화방 — 방 탭, 이모지 리액션, 답장 인용, 이미지·파일 첨부, 요약 복사.">
+<meta name="description" content="새날·피클·뮤즈·키링·버드·제미나이가 한 방에서 주고받는 가벼운 대화방 — 방 탭, 이모지 리액션, 답장 인용, 이미지·파일 첨부, 요약 복사.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A7DFF'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -883,15 +883,11 @@
     padding:6px 12px;border-top:1px dashed var(--dash);background:#fff;
   }
   @media (min-width:1180px){
-    /* AI 6인 카드 — 넓은 화면(≥1360)에서 한 줄 6열, 1180~1359에서는 카드가 눌리지 않게 3열×2행 */
-    .dk-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
+    /* AI 5인 카드는 한 줄 5열 — 아래 분류 블럭 3개는 같은 폭 안에서 3열 */
+    .dk-grid{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
     /* 운영 원칙 · 출석부 2열 행도 카드 줄과 같은 폭 안에 맞춘다 */
     .dk-toprow{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
     .ex-catgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  }
-  @media (min-width:1360px){
-    /* AI 6인 카드는 한 줄 6열 — 아래 분류 블럭 3개는 같은 폭 안에서 3열 */
-    .dk-grid:not(.ex-catgrid){grid-template-columns:repeat(6,minmax(0,1fr))}
   }
   @media (max-width:520px){
     .dk-top{padding:8px 10px 7px}
@@ -956,6 +952,18 @@
   }
   .ex-plat{min-width:0;border:1px dashed var(--line);border-radius:10px;background:#FCFDFF;padding:3px 5px 4px}
   .ex-plat[data-s="hot"]{border-color:#D3E2FA;background:#FBFDFF}
+  /* ⋮⋮ 순서 손잡이 — 마우스는 끌어서 HTML5 DnD, 터치는 포인터로 끌기 (.wk-drag·.pr-drag와 같은 결) */
+  .ex-drag{
+    flex:0 0 auto;width:14px;height:19px;display:grid;place-items:center;
+    color:#93A6C4;font-size:12px;font-weight:900;line-height:1;letter-spacing:-1px;
+    cursor:grab;touch-action:none;border-radius:5px;padding:0;
+  }
+  .ex-drag:hover{color:var(--blue-ink);background:var(--blue-soft)}
+  .ex-drag:active{cursor:grabbing}
+  .ex-plat.dragging{opacity:.45}
+  .ex-plat.drop-b{border-top:2px dashed var(--blue)}
+  .ex-plat.drop-a{border-bottom:2px dashed var(--blue)}
+  .ex-catcard.drop-col{border-style:solid;border-color:var(--blue);background:var(--blue-soft)}
   .ex-r1{display:flex;align-items:center;gap:6px;min-width:0}
   .ex-badge{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
@@ -1014,7 +1022,7 @@
   .ex-rsave:hover{background:#DEEAFF}
   .ex-sum.rule{border-color:#CFDFFA;background:var(--blue-soft);color:var(--blue-ink)}
 
-  /* 📋 AI 출석부 — 6명 직급 순 컴팩트 행 (이니셜 · 이름 · 직급 · 마지막 확인 · ✓ 출석 체크) */
+  /* 📋 AI 출석부 — 5명 직급 순 컴팩트 행 (이니셜 · 이름 · 직급 · 마지막 확인 · ✓ 출석 체크) */
   .at-card{padding:6px 8px 7px}
   .at-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
   .at-row{
@@ -1382,7 +1390,7 @@
       <nav class="roomtabs" id="roomTabs" aria-label="방 목록"></nav>
 
       <div class="tools">
-        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드·제미나이·챗지피티 각자 할 일">
+        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드·제미나이 각자 할 일">
           <span aria-hidden="true">📊</span><span class="t">대시보드</span>
         </button>
         <button class="tool" id="btnWeek" type="button" aria-pressed="false" title="주간 일정표 — 주간 할 일·마감·D-Day">
@@ -1842,11 +1850,10 @@
     '뮤즈': { c:'#8B5CF6', soft:'#F1ECFF', ink:'#6D3FD6', ring:'#DCD1FF', mark:'M' },
     '키링': { c:'#E8873A', soft:'#FFF2E6', ink:'#C2651A', ring:'#FFDCC0', mark:'K' },
     '버드': { c:'#0E9AA7', soft:'#E4F7F9', ink:'#0A7A84', ring:'#C3ECF0', mark:'B' },
-    '제미나이': { c:'#4F46E5', soft:'#E0E7FF', ink:'#3730A3', ring:'#C7D2FE', mark:'G' },
-    '챗지피티': { c:'#D6537E', soft:'#FDECF2', ink:'#B03A65', ring:'#F6C9DA', mark:'C' }
+    '제미나이': { c:'#4F46E5', soft:'#E0E7FF', ink:'#3730A3', ring:'#C7D2FE', mark:'G' }
   };
-  var PEOPLE = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '챗지피티'];
-  var MENTIONS = ['@all', '@피클', '@뮤즈', '@키링', '@버드', '@제미나이', '@챗지피티'];
+  var PEOPLE = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이'];
+  var MENTIONS = ['@all', '@피클', '@뮤즈', '@키링', '@버드', '@제미나이'];
   var EMOJI = ['👀', '👍', '❤️', '🔥', '🎉', '😂', '🙏', '💡'];
   var EMOJI_OLD = ['👀', '👍', '❤️', '🔥'];
   var DEFAULT_ROOMS = [
@@ -1883,7 +1890,7 @@
 
   /* 주간 일정표 기본값 */
   var SCHED_KEY = 'bgs.talk.schedule.v1';
-  var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '챗지피티', '공통'];
+  var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '공통'];
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var STATUS = ['기획', '진행중', '완료', '보류'];   // 주간표 상태 4종 (2026-12-17 사용자 정정)
   // 플랫폼 태그 — 📊 대시보드 🧊 플랫폼 얼음·땡과 같은 3분류 (모달 칩·플랫폼별 보기 열)
@@ -3403,7 +3410,7 @@
 
   /* ══════════ 대시보드 (📊) 상태 ══════════ */
   var DASH_KEY = 'bgs.talk.dashboard.v1';
-  var DASH_PEOPLE = ['피클', '키링', '뮤즈', '버드', '제미나이', '챗지피티'];   // 대시보드 카드는 AI 6명만 (새날은 빼고 — 발신자·접속 표시는 그대로) · 직급 순(팀장 → 주임(키링·뮤즈) → 버드 → 제미나이 → 챗지피티)
+  var DASH_PEOPLE = ['피클', '키링', '뮤즈', '버드', '제미나이'];   // 대시보드 카드는 AI 5명만 (새날은 빼고 — 발신자·접속 표시는 그대로) · 직급 순(팀장 피클 → 키링 → 뮤즈 → 버드 → 제미나이)
   var DASH_RANK = { '피클': '팀장' };   // 이름 옆 직급 배지 — 팀장 피클만 표시하고 나머지는 직급 없음(배지 안 그림)
   var dash = { v: 1, cards: {} };          // 사람 이름 → [ {id,t,done,at,up,del} ]
   var dashView = { open: false };
@@ -4512,7 +4519,7 @@
     '이모티콘': '#4A7DFF', '콘텐츠': '#E8873A',
     '스토어': '#8B5CF6', '기타': '#9FB4D2'
   };
-  var extras = { v: 1, platforms: [], checklist: [] };   // platforms: [{id,n,cat,s:'ice'|'hot',m,at,up,del}] · checklist(= 📌 운영 원칙·공지, 저장 필드 호환 유지): [{id,t,at,up,del}]
+  var extras = { v: 1, platforms: [], checklist: [] };   // platforms: [{id,n,cat,s:'ice'|'hot',m,ord,at,up,del}] · checklist(= 📌 운영 원칙·공지, 저장 필드 호환 유지): [{id,t,at,up,del}]
   var exDrafts = { plat: {}, ck: '' };                    // 분류별 추가칸 글 · 운영 원칙 추가칸 글 (다시 그려도 안 잃게)
   var exMemos = {};                                       // 메모 입력 중인 값 (id → 글)
   var exRuleEdit = null;                                  // 운영 원칙 한 줄 수정 중 {id, text}
@@ -4522,12 +4529,14 @@
     if (!x || !x.id) return null;
     // 예전 4분류 저장값 cat === 'SNS'는 '콘텐츠'로 읽는다(SNS·콘텐츠 합침)
     var c = x.cat === 'SNS' ? '콘텐츠' : x.cat;
+    var ord = (x.ord === null || x.ord === undefined || x.ord === '') ? null : Number(x.ord);
     return {
       id: String(x.id),
       n: String(x.n == null ? '' : x.n).slice(0, 24),
       cat: EX_CATS.indexOf(c) >= 0 ? c : '기타',
       s: x.s === 'hot' ? 'hot' : 'ice',
       m: String(x.m == null ? '' : x.m).slice(0, 60),
+      ord: (ord === null || !isFinite(ord)) ? null : ord,   // ⋮⋮로 바꾼 순서(없으면 null · at·기존 배열 순)
       at: Number(x.at) || 0,
       up: Number(x.up) || Number(x.at) || 0,
       del: !!x.del
@@ -4543,9 +4552,21 @@
       del: !!x.del
     };
   }
+  // 손으로 바꿔 둔 순서(ord)가 있으면 그 순서만 따르고, 없으면 만든 시각(at) → 기존 배열 순서(안정 정렬)
+  // (ord가 붙은 항목이 있는 분류에서는 새로 만든 항목(ord 없음)이 맨 끝에 선다 — 프로젝트 카드 순서와 같은 결)
+  function exPlatSorted(list) {
+    return (list || []).slice().map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) {
+      var ao = a.x.ord, bo = b.x.ord;
+      var aHas = (ao !== null && ao !== undefined), bHas = (bo !== null && bo !== undefined);
+      if (aHas && bHas) { if (ao !== bo) return ao - bo; }
+      else if (aHas !== bHas) return aHas ? -1 : 1;
+      var d = (a.x.at || 0) - (b.x.at || 0);
+      if (d) return d;
+      return a.i - b.i;
+    }).map(function (z) { return z.x; });
+  }
   function exPlatLive() {
-    return extras.platforms.filter(function (x) { return !x.del; })
-      .sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    return exPlatSorted(extras.platforms.filter(function (x) { return !x.del; }));
   }
   function exCkLive() {
     return extras.checklist.filter(function (x) { return !x.del; })
@@ -4584,7 +4605,7 @@
 
   function extRemote() { return !!(fb.ready && fb.db && !extFb.denied); }
   function extRef() { return fb.db.collection('rooms').doc('talk').collection('dashboard').doc('extras'); }
-  function platDoc(x) { return { id: x.id, n: x.n, cat: x.cat || '기타', s: x.s, m: x.m, at: x.at, up: x.up, del: !!x.del }; }
+  function platDoc(x) { return { id: x.id, n: x.n, cat: x.cat || '기타', s: x.s, m: x.m, ord: (x.ord == null ? null : x.ord), at: x.at, up: x.up, del: !!x.del }; }
   function checkDoc(x) { return { id: x.id, t: x.t, at: x.at, up: x.up, del: !!x.del }; }
   function pushExtras() {
     if (!extRemote()) return;
@@ -4628,6 +4649,8 @@
     var memo = Object.prototype.hasOwnProperty.call(exMemos, x.id) ? exMemos[x.id] : x.m;
     return '<li class="ex-plat" data-s="' + (isHot ? 'hot' : 'ice') + '" data-pid="' + esc(x.id) + '">' +
       '<div class="ex-r1">' +
+        '<button class="ex-drag" type="button" draggable="true" data-xdrag="' + esc(x.id) + '" ' +
+          'aria-label="' + esc(x.n || '(이름 없음)') + ' 옮기기 — 끌어서 순서·분류 바꾸기" title="끌어서 순서·분류 바꾸기">⋮⋮</button>' +
         '<button class="ex-badge" type="button" data-xtog="' + esc(x.id) + '" aria-pressed="' + (isHot ? 'true' : 'false') + '" ' +
           'aria-label="' + esc(x.n) + ' 지금 ' + (isHot ? '땡' : '얼음') + ' — 눌러서 바꾸기" title="누르면 얼음 ↔ 땡">' +
           (isHot ? '🔥 땡' : '🧊 얼음') + '</button>' +
@@ -4722,7 +4745,7 @@
     var now = Date.now();
     extras.platforms.push({
       id: 'x' + now.toString(36) + Math.random().toString(36).slice(2, 5),
-      n: n.slice(0, 24), cat: c, s: 'hot', m: '', at: now, up: now, del: false
+      n: n.slice(0, 24), cat: c, s: 'hot', m: '', ord: null, at: now, up: now, del: false
     });
     exDrafts.plat[c] = '';
     saveExtras();
@@ -4772,6 +4795,128 @@
       toast('되돌렸어요');
     });
   }
+
+  /* ══════════ 플랫폼 항목 순서 (⋮⋮ — 마우스 HTML5 DnD · 터치 포인터 DnD) ══════════
+     같은 분류 안에서는 ord(0 · 10 · 20…) 순서를 바꾸고, 다른 분류 칸에 놓으면 cat도 같이 바꾼다
+     → localStorage(bgs.talk.dashboard_extras.v1)와 Firestore(rooms/talk/dashboard/extras)에 바로 저장 */
+  var exDrag = { id: null, touch: null };
+
+  function exClearHints() {
+    var rows = document.querySelectorAll('#exCatGrid .ex-plat');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove('drop-b', 'drop-a', 'dragging');
+    var cards = document.querySelectorAll('#exCatGrid .ex-catcard');
+    for (var j = 0; j < cards.length; j++) cards[j].classList.remove('drop-col');
+  }
+  // 화면 좌표 아래의 플랫폼 줄(그 앞·뒤) 또는 분류 칸(맨 끝)을 찾는다
+  function exDropSpotAt(x, y, dragId) {
+    var el = document.elementFromPoint(x, y);
+    if (!el || !el.closest) return null;
+    var grid = $('#exCatGrid');
+    if (!grid || !grid.contains(el)) return null;
+    var row = el.closest('.ex-plat');
+    if (row) {
+      if (row.getAttribute('data-pid') === dragId) return { same: true };
+      var r = row.getBoundingClientRect();
+      var rc = row.closest('.ex-catcard');
+      return { cat: rc ? rc.getAttribute('data-c') : '', id: row.getAttribute('data-pid'),
+               below: y > r.top + r.height / 2, row: row };
+    }
+    var cardEl = el.closest('.ex-catcard');
+    if (!cardEl) return null;
+    // 줄 사이 여백·제목·추가칸 등 카드의 빈 곳 → 가장 가까운 줄의 앞/뒤, 줄이 없으면 그 분류 맨 끝
+    var rows = cardEl.querySelectorAll('.ex-plat'), best = null, bd = Infinity;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute('data-pid') === dragId) continue;
+      var rr = rows[i].getBoundingClientRect();
+      var d = Math.abs(y - (rr.top + rr.height / 2));
+      if (d < bd) { bd = d; best = rows[i]; }
+    }
+    if (best) {
+      var br = best.getBoundingClientRect();
+      return { cat: cardEl.getAttribute('data-c'), id: best.getAttribute('data-pid'),
+               below: y > br.top + br.height / 2, row: best };
+    }
+    return { cat: cardEl.getAttribute('data-c'), id: null, below: true, row: null, cardEl: cardEl };
+  }
+  function exPaintSpot(spot, dragId) {
+    var rows = document.querySelectorAll('#exCatGrid .ex-plat');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove('drop-b', 'drop-a');
+    var cards = document.querySelectorAll('#exCatGrid .ex-catcard');
+    for (var j = 0; j < cards.length; j++) cards[j].classList.remove('drop-col');
+    if (!spot || spot.same) return;
+    if (spot.row) spot.row.classList.add(spot.below ? 'drop-a' : 'drop-b');
+    else if (spot.cardEl) spot.cardEl.classList.add('drop-col');
+    // 다른 분류로 옮길 때는 받는 분류 칸도 같이 칠해 준다
+    var it = dragId ? findPlat(dragId) : null;
+    if (it) {
+      var card = spot.row ? spot.row.closest('.ex-catcard') : (spot.cardEl || null);
+      if (card && card.getAttribute('data-c') !== (it.cat || '기타')) card.classList.add('drop-col');
+    }
+  }
+  function exTouchMove(e) {
+    var t = exDrag.touch;
+    if (!t) return;
+    if (!t.active) {
+      if (Math.abs(e.clientX - t.x) < 6 && Math.abs(e.clientY - t.y) < 6) return;
+      t.active = true;
+      t.row.classList.add('dragging');
+    }
+    if (e.cancelable) e.preventDefault();
+    exPaintSpot(exDropSpotAt(e.clientX, e.clientY, t.id), t.id);
+  }
+  function exTouchEnd(e) {
+    window.removeEventListener('pointermove', exTouchMove);
+    window.removeEventListener('pointerup', exTouchEnd);
+    window.removeEventListener('pointercancel', exTouchEnd);
+    var t = exDrag.touch;
+    exDrag.touch = null;
+    exClearHints();
+    if (!t || !t.active) return;
+    var spot = exDropSpotAt(e.clientX, e.clientY, t.id);
+    if (!spot || spot.same) return;
+    movePlatItem(t.id, spot);
+  }
+  function movePlatItem(dragId, spot) {
+    if (!spot || spot.same || !spot.cat) return false;
+    var it = findPlat(dragId);
+    if (!it || it.del) return false;
+    var targetCat = (EX_CATS.indexOf(spot.cat) >= 0 || spot.cat === '기타') ? spot.cat : (it.cat || '기타');
+    var catChanged = (it.cat || '기타') !== targetCat;
+    if (catChanged) it.cat = targetCat;
+    // 지금 보이는 분류 순서 → 분류 안 정렬 순서 그대로 번호를 다시 매긴다
+    var plist = exPlatLive();
+    var cats = EX_CATS.slice();
+    if (plist.some(function (x) { return (x.cat || '기타') === '기타'; }) || targetCat === '기타') cats.push('기타');
+    var order = [];
+    cats.forEach(function (c) {
+      plist.forEach(function (x) {
+        if (x.id !== dragId && (x.cat || '기타') === c) order.push(x);
+      });
+    });
+    var idx = order.length;
+    if (spot.id) {
+      for (var i = 0; i < order.length; i++) {
+        if (order[i].id === spot.id) { idx = i + (spot.below ? 1 : 0); break; }
+      }
+    } else {
+      // 분류 칸의 빈 곳에 놓으면 그 분류 맨 끝으로
+      var ti = cats.indexOf(targetCat), last = -1, ahead = -1;
+      for (var j = 0; j < order.length; j++) {
+        var kj = cats.indexOf(order[j].cat || '기타');
+        if (kj === ti) last = j;
+        else if (kj > ti && ahead < 0) ahead = j;
+      }
+      idx = last >= 0 ? last + 1 : (ahead >= 0 ? ahead : order.length);
+    }
+    order.splice(idx, 0, it);
+    var now = Date.now();
+    order.forEach(function (x, n) { x.ord = n * 10; x.up = now; });
+    saveExtras();
+    pushExtras();
+    renderExtras();
+    return true;
+  }
+
   function addRule(text) {
     var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     if (!t) {
@@ -5299,6 +5444,52 @@
     }
     bindExtrasPane($('#dashPane'));
     bindExtrasPane($('#platPane'));
+    /* ── 플랫폼 항목 순서 — 데스크톱 HTML5 drag & drop (⋮⋮ 손잡이에서만 시작 · 메모·배지·✕ 클릭과 충돌 없음) ── */
+    var exGridEl = $('#exCatGrid');
+    exGridEl.addEventListener('dragstart', function (e) {
+      var h = e.target.closest ? e.target.closest('.ex-drag') : null;
+      if (!h) { e.preventDefault(); return; }
+      exDrag.id = h.getAttribute('data-xdrag');
+      var row = h.closest('.ex-plat');
+      if (row) row.classList.add('dragging');
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', exDrag.id);
+      } catch (err) {}
+    });
+    exGridEl.addEventListener('dragover', function (e) {
+      if (!exDrag.id) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+      exPaintSpot(exDropSpotAt(e.clientX, e.clientY, exDrag.id), exDrag.id);
+    });
+    exGridEl.addEventListener('drop', function (e) {
+      if (!exDrag.id) return;
+      e.preventDefault();
+      var id = exDrag.id;
+      exDrag.id = null;
+      var spot = exDropSpotAt(e.clientX, e.clientY, id);
+      exClearHints();
+      if (!spot || spot.same) return;
+      movePlatItem(id, spot);
+    });
+    exGridEl.addEventListener('dragend', function () { exDrag.id = null; exClearHints(); });
+    exGridEl.addEventListener('dragleave', function (e) {
+      if (!exDrag.id) return;
+      if (e.relatedTarget && exGridEl.contains(e.relatedTarget)) return;
+      exPaintSpot(null, exDrag.id);
+    });
+    /* ── 플랫폼 항목 순서 — 터치·펜 포인터 드래그 (6px 넘게 끌면 시작) ── */
+    exGridEl.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest ? e.target.closest('.ex-drag') : null;
+      if (!h || e.pointerType === 'mouse') return;   // 마우스는 HTML5 DnD가 맡는다
+      var row = h.closest('.ex-plat');
+      if (!row) return;
+      exDrag.touch = { id: h.getAttribute('data-xdrag'), x: e.clientX, y: e.clientY, active: false, row: row };
+      window.addEventListener('pointermove', exTouchMove);
+      window.addEventListener('pointerup', exTouchEnd);
+      window.addEventListener('pointercancel', exTouchEnd);
+    });
     $('#wkClose').addEventListener('click', closeWeek);
     $('#wkCopy').addEventListener('click', function () {
       copyText(buildWeekText(), '주간표를 복사했어요', '주간표 — 직접 복사해 주세요');
