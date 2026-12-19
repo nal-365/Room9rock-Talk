@@ -1038,6 +1038,13 @@
   }
   .at-ck:hover{filter:brightness(.97)}
   .at-ck:active{transform:scale(.95)}
+  /* 오늘 출석 완료(✓ 출석 완료) — 차분한 세이지 완료 톤 · 클릭 비활성 */
+  .at-ck.done,.at-ck:disabled{
+    border-color:#C6EDDA;background:#E8F7F0;color:#1F7A50;
+    cursor:default;filter:none;transform:none;
+  }
+  .at-ck.done:hover,.at-ck:disabled:hover{filter:none;background:#E8F7F0}
+  .at-ck.done:active,.at-ck:disabled:active{transform:none}
 
   @media (max-width:760px){
     /* 좁은 화면 — 운영 원칙 · 출석부는 1열로 세로로 */
@@ -4427,6 +4434,7 @@
     dashWatch();
     extWatch();
     attWatch();
+    attDayStart();
     applyLayout();
     if (isCoarse()) { try { $('#dashPane').scrollTop = 0; } catch (e) {} }
   }
@@ -4437,6 +4445,7 @@
     dashUnwatch();
     extUnwatch();
     attUnwatch();
+    attDayStop();
     applyLayout();
     if (!isLocked(room()) && !isCoarse()) setTimeout(function () { input.focus(); }, 20);
   }
@@ -4781,6 +4790,8 @@
   var att = { v: 1, records: {}, updatedAt: 0 };
   var attFb = { unsub: null, denied: false };
   var attPending = {};       // 아직 원격에 못 올린 사람
+  var attDayShown = '';      // renderAtt가 그린 날짜(dayKey) — 자정이 지나면 다시 그린다
+  var attDayTimer = null;
 
   function attNum(v) {
     if (v && typeof v.toMillis === 'function') return Number(v.toMillis()) || 0;
@@ -4885,22 +4896,29 @@
       pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
   }
 
+  function attCheckedToday(r) { return !!(r && r.at > 0 && dayKey(r.at) === dayKey(Date.now())); }
+
   function renderAtt() {
     var list = $('#atList');
     if (!list) return;
+    attDayShown = dayKey(Date.now());
     var today = 0;
     var html = DASH_PEOPLE.map(function (p) {
       var r = attRec(p);
       var s = SENDERS[p] || SHARED_P;
       var on = r.at > 0;
-      if (on && dayKey(r.at) === dayKey(Date.now())) today++;
+      var checkedToday = attCheckedToday(r);
+      if (checkedToday) today++;
       var when = attWhen(r.at), exact = attExact(r.at);
+      var ck = checkedToday
+        ? '<button class="at-ck done" type="button" data-atck="' + esc(p) + '" data-done="1" disabled aria-disabled="true" title="오늘 출석 완료 — 자정이 지나면 다시 체크할 수 있어요">✓ 출석 완료</button>'
+        : '<button class="at-ck" type="button" data-atck="' + esc(p) + '" data-done="0" title="지금 시각으로 출석 체크">✓ 출석 체크</button>';
       return '<li class="at-row' + (state.as === p ? ' me' : '') + '" data-ap="' + esc(p) + '" data-on="' + (on ? '1' : '0') + '" style="' + whoVars(p) + '">' +
         '<span class="dk-mark at-mark" aria-hidden="true">' + esc(s.mark || p.charAt(0)) + '</span>' +
         '<span class="at-name">' + esc(p) + '</span>' +
         (DASH_RANK[p] ? '<span class="dk-rank at-rank">' + esc(DASH_RANK[p]) + '</span>' : '<span class="at-rank none" aria-hidden="true"></span>') +
         '<button class="at-when" type="button" data-attwhen="' + esc(p) + '" title="' + esc(exact) + '" aria-label="' + esc(p) + ' 마지막 확인 ' + esc(exact) + ' — 눌러서 정확한 시각 보기">' + esc(when) + '</button>' +
-        '<button class="at-ck" type="button" data-atck="' + esc(p) + '" title="지금 시각으로 출석 체크">✓ 출석 체크</button>' +
+        ck +
       '</li>';
     }).join('');
     list.innerHTML = html;
@@ -4908,10 +4926,19 @@
     if (sum) sum.innerHTML = '<span class="ex-sum att' + (today === DASH_PEOPLE.length ? ' done' : '') + '">오늘 출석 ' + today + ' / ' + DASH_PEOPLE.length + '</span>';
   }
 
-  // 지금 시각으로 출석 체크
+  // 대시보드를 밤새 켜 둬도 자정이 지나면 오늘 출석 완료 → ✓ 출석 체크로 돌아오게 날짜 변경을 확인
+  function attDayCheck() {
+    if (!dashView.open || !$('#atList')) return;
+    if (attDayShown !== dayKey(Date.now())) renderAtt();
+  }
+  function attDayStart() { if (!attDayTimer) attDayTimer = setInterval(attDayCheck, 30000); }
+  function attDayStop() { if (attDayTimer) { clearInterval(attDayTimer); attDayTimer = null; } }
+
+  // 지금 시각으로 출석 체크 (오늘 이미 출석 완료면 중복 기록하지 않는다)
   function attCheckIn(p) {
     if (DASH_PEOPLE.indexOf(p) < 0) return;
     var r = attRec(p);
+    if (attCheckedToday(r)) { if (dashView.open) renderAtt(); return; }
     r.at = Date.now();
     attChanged(p);
     renderAtt();
@@ -5555,6 +5582,7 @@
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && !fb.ready && fb.db && !fb.denied) openRoomRemote();
       if (!document.hidden) presenceBeat();
+      if (!document.hidden && dashView.open) renderAtt();   // 다시 보일 때 날짜가 바뀌었으면 출석 완료 ↔ 출석 체크도 되돌린다
     });
     // 탭을 닫거나 다른 곳으로 옮길 때 내 접속 흔적을 지운다
     window.addEventListener('pagehide', presenceLeave);
