@@ -347,6 +347,7 @@ python3 tests/talk_test.py      # 로컬 HTTP 서버 + Playwright
 주간 보드는 `downloads/방구석톡-주간표-7열보드.png` · `downloads/방구석톡-주간표-7열보드-모바일.png`(라이브, 크게 보기 8칸) —
 검증용은 `downloads/방구석톡-주간표-7열보드-크게.png` · `downloads/방구석톡-주간표-7열보드-분할.png` · `downloads/방구석톡-주간표-상태별.png` · `downloads/방구석톡-주간표-플랫폼별.png`.
 대시보드는 `downloads/방구석톡-대시보드-데스크톱.png` · `downloads/방구석톡-대시보드-모바일.png` · `downloads/방구석톡-대시보드-확장-검증.png`(검증용),
+챗지피티 합류 라이브는 `downloads/방구석톡-라이브-대시보드-6인.png`(전체 보기 6열) · `downloads/방구석톡-라이브-대시보드-6인-분할.png` · `downloads/방구석톡-라이브-챗지피티-멘션.png` · `downloads/방구석톡-라이브-챗지피티-대화.png`,
 `downloads/방구석톡-대시보드.png`(라이브), 확장 섹션은 `downloads/방구석톡-대시보드-확장.png`(라이브).
 운영 원칙 최상단·AI 출석부는 `downloads/방구석톡-대시보드-운영원칙-출석부.png`(라이브, 전체 보기) · `downloads/방구석톡-대시보드-운영원칙-출석부-분할.png` · `downloads/방구석톡-대시보드-운영원칙-출석부-모바일.png`,
 🧊 플랫폼 패널은 `downloads/방구석톡-플랫폼-패널.png` · `downloads/방구석톡-플랫폼-패널-모바일.png`(검증용) · `downloads/방구석톡-플랫폼-패널-라이브.png`(라이브),
