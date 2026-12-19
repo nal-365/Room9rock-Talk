@@ -883,11 +883,11 @@
     padding:6px 12px;border-top:1px dashed var(--dash);background:#fff;
   }
   @media (min-width:1180px){
-    /* AI 5인 카드는 한 줄 5열 — 아래 분류 블럭 4개는 같은 폭 안에서 4열 */
+    /* AI 5인 카드는 한 줄 5열 — 아래 분류 블럭 3개는 같은 폭 안에서 3열 */
     .dk-grid{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
     /* 운영 원칙 · 출석부 2열 행도 카드 줄과 같은 폭 안에 맞춘다 */
     .dk-toprow{padding-left:calc(50% - 690px);padding-right:calc(50% - 690px)}
-    .ex-catgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .ex-catgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (max-width:520px){
     .dk-top{padding:8px 10px 7px}
@@ -925,12 +925,15 @@
   }
   .ex-sum.ice{border-color:#CFE4F3;background:#EFF6FB;color:#4C7C9E}
   .ex-sum.done{border-color:#C6EDDA;background:#E8F7F0;color:#1F7A50}
-  /* 큰 분류 블럭 — 위 AI 카드와 같은 그리드(.dk-grid) 폭 안에서 4열로 나란히 */
+  /* 큰 분류 블럭 — 위 AI 카드와 같은 그리드(.dk-grid) 폭 안에서 3열로 나란히 */
   .ex-sec{
     display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;
     padding:0 1px 4px;border-bottom:1px dashed var(--line);
   }
   .ex-catgrid{margin-top:8px}
+  /* 🧊 플랫폼 패널 — 위쪽 머리에 제목·요약 배지를 한 줄로 */
+  .platpane .ex-catgrid{margin-top:0}
+  .platpane .plat-sums{margin-left:0}
   .ex-catcard{background:#fff}
   .ex-cathead{display:flex;align-items:center;gap:5px;min-width:0}
   .ex-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:var(--ex-dot,#9FB4D2)}
@@ -1375,11 +1378,14 @@
       <nav class="roomtabs" id="roomTabs" aria-label="방 목록"></nav>
 
       <div class="tools">
+        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드·제미나이 각자 할 일">
+          <span aria-hidden="true">📊</span><span class="t">대시보드</span>
+        </button>
         <button class="tool" id="btnWeek" type="button" aria-pressed="false" title="주간 일정표 — 주간 할 일·마감·D-Day">
           <span aria-hidden="true">📅</span><span class="t">주간표</span>
         </button>
-        <button class="tool" id="btnDash" type="button" aria-pressed="false" aria-label="대시보드 — 사람·AI별 할 일" title="대시보드 — 피클·뮤즈·키링·버드·제미나이 각자 할 일">
-          <span aria-hidden="true">📊</span><span class="t">대시보드</span>
+        <button class="tool" id="btnPlat" type="button" aria-pressed="false" aria-label="플랫폼 — 플랫폼별 얼음·땡" title="플랫폼 — 이모티콘·콘텐츠·스토어 얼음·땡">
+          <span aria-hidden="true">🧊</span><span class="t">플랫폼</span>
         </button>
         <button class="tool" id="btnProj" type="button" aria-pressed="false" aria-label="프로젝트 — 카테고리별 진척 보드" title="프로젝트 — 이모티콘·콘텐츠·스토어·강의·페어 진척">
           <span aria-hidden="true">📈</span><span class="t">프로젝트</span>
@@ -1492,7 +1498,7 @@
         <div class="wk-views" id="wkViews" role="group" aria-label="보기 방식 — 요일별 · 상태별 · 플랫폼별">
           <button type="button" data-view="day" class="on" aria-pressed="true" title="미정 + 월~일 8칸 — 끌어서 요일 바꾸기">요일별</button>
           <button type="button" data-view="st" aria-pressed="false" title="기획·진행중·완료·보류 4칸 — 끌어서 상태 바꾸기">상태별</button>
-          <button type="button" data-view="plat" aria-pressed="false" title="플랫폼별 칸 — 미지정 + 이모티콘·SNS·콘텐츠·스토어 4분류, 끌어서 바꾸기">플랫폼별</button>
+          <button type="button" data-view="plat" aria-pressed="false" title="플랫폼별 칸 — 미지정 + 이모티콘·콘텐츠·스토어 3분류, 끌어서 바꾸기">플랫폼별</button>
         </div>
       </div>
 
@@ -1519,7 +1525,7 @@
         </div>
       </div>
       <div class="dk-body">
-        <!-- 📌 운영 원칙·공지 · 📋 AI 출석부 — 한 행 2열(좌: 운영 원칙 · 우: AI 출석부), 좁으면 1열로 (AI 카드·플랫폼 얼음·땡 위) -->
+        <!-- 📌 운영 원칙·공지 · 📋 AI 출석부 — 한 행 2열(좌: 운영 원칙 · 우: AI 출석부), 좁으면 1열로 (AI 카드 위) -->
         <div class="dk-toprow" id="dkTopRow">
           <section class="dk-rules" id="dkRules" aria-label="운영 원칙 · 공지">
             <div class="ex-sec">
@@ -1548,18 +1554,6 @@
         </div>
 
         <div class="dk-grid" id="dkGrid"></div>
-
-        <!-- 🧊 플랫폼 얼음·땡 (AI 카드 아래) -->
-        <div class="dk-extras" id="dkExtras">
-          <section aria-label="플랫폼 얼음 · 땡">
-            <div class="ex-sec">
-              <span class="ex-h">🧊 플랫폼 얼음 · 땡</span>
-              <span class="ex-sums" id="exPlatSum"></span>
-            </div>
-            <!-- AI 카드와 같은 폭(.dk-grid)으로 놓이는 4개 분류 블럭 -->
-            <div class="dk-grid ex-catgrid" id="exCatGrid"></div>
-          </section>
-        </div>
       </div>
       <div class="dk-foot"><span class="wk-note" id="dkNote">이 기기에 저장</span></div>
     </section>
@@ -1594,6 +1588,23 @@
         <div class="pr-grid" id="prGrid"></div>
       </div>
       <div class="dk-foot"><span class="wk-note" id="prNote">이 기기에 저장</span></div>
+    </section>
+
+    <!-- 🧊 플랫폼 — 플랫폼별 얼음·땡 현황 (주간표·대시보드·프로젝트와는 번갈아 열린다) -->
+    <section class="dashpane platpane" id="platPane" hidden aria-label="플랫폼 얼음 · 땡">
+      <div class="dk-top">
+        <div class="dk-h">🧊 플랫폼 얼음 · 땡</div>
+        <span class="ex-sums plat-sums" id="exPlatSum"></span>
+        <div class="dk-btns">
+          <button class="wk-b mode-b" id="plMode" type="button" data-mode="split" aria-pressed="true" title="대화창을 덮고 플랫폼을 크게 보기">⛶ 크게</button>
+          <button class="wk-close" id="plClose" type="button" aria-label="플랫폼 닫기" title="닫기">✕</button>
+        </div>
+      </div>
+      <div class="dk-body">
+        <!-- 분류 블럭 3개(이모티콘·콘텐츠·스토어) — 넓게 볼 때 3열 -->
+        <div class="dk-grid ex-catgrid" id="exCatGrid"></div>
+      </div>
+      <div class="dk-foot"><span class="wk-note" id="plNote">이 기기에 저장</span></div>
     </section>
   </main>
 </div>
@@ -1704,7 +1715,7 @@
 <div class="modal" id="itemModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="itemT">
     <h2 id="itemT">일정 추가</h2>
-    <p class="sub">이번 주 주간표에 한 줄 넣어요. 요일·플랫폼은 눌러도 되고 직접 써도 돼요(플랫폼은 이모티콘·SNS·콘텐츠·스토어 4분류로 모여요).</p>
+    <p class="sub">이번 주 주간표에 한 줄 넣어요. 요일·플랫폼은 눌러도 되고 직접 써도 돼요(플랫폼은 이모티콘·콘텐츠·스토어 3분류로 모여요).</p>
     <div class="fld">
       <label for="itTitle">할 일</label>
       <input class="inp" id="itTitle" maxlength="60" placeholder="예: 상세페이지 문구 다듬기" autocomplete="off">
@@ -1723,9 +1734,9 @@
       <input class="inp" id="itDue" maxlength="24" placeholder="월~일을 누르거나 직접 입력 (예: 금요일 오전)" autocomplete="off">
     </div>
     <div class="fld">
-      <label for="itPlat">플랫폼 (선택) — 4분류</label>
+      <label for="itPlat">플랫폼 (선택) — 3분류</label>
       <div class="seg plats" id="itPlatChips" role="group" aria-label="플랫폼 분류"></div>
-      <input class="inp" id="itPlat" maxlength="20" placeholder="이모티콘 · SNS · 콘텐츠 · 스토어 — 직접 써도 돼요" autocomplete="off">
+      <input class="inp" id="itPlat" maxlength="20" placeholder="이모티콘 · 콘텐츠 · 스토어 — 직접 써도 돼요" autocomplete="off">
     </div>
     <div class="fld">
       <label>상태</label>
@@ -1870,22 +1881,24 @@
   var WHO = ['새날', '피클', '뮤즈', '키링', '버드', '제미나이', '공통'];
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var STATUS = ['기획', '진행중', '완료', '보류'];   // 주간표 상태 4종 (2026-12-17 사용자 정정)
-  // 플랫폼 태그 — 📊 대시보드 🧊 플랫폼 얼음·땡과 같은 4분류 (모달 칩·플랫폼별 보기 열)
-  var PLAT_CATS = ['이모티콘', 'SNS', '콘텐츠', '스토어'];
+  // 플랫폼 태그 — 📊 대시보드 🧊 플랫폼 얼음·땡과 같은 3분류 (모달 칩·플랫폼별 보기 열)
+  var PLAT_CATS = ['이모티콘', '콘텐츠', '스토어'];
   var PLAT_NONE = '미지정';
-  // 예전에 쓰던 세부 플랫폼 이름은 4분류로 옮겨 읽는다(저장값은 그대로 두고 보기에서만 묶는다)
+  // 예전에 쓰던 세부 플랫폼 이름은 3분류로 옮겨 읽는다(저장값은 그대로 두고 보기에서만 묶는다)
+  // 2026-12-19 — SNS 분류를 콘텐츠로 합쳤다: SNS로 저장된 옛 값(SNS·인스타·유튜브 등)도 콘텐츠로 읽는다
   var PLAT_ALIAS = {
     '카카오': '이모티콘', '카카오이모티콘': '이모티콘', 'OGQ': '이모티콘', '오지큐': '이모티콘',
     '라인': '이모티콘', 'LINE': '이모티콘', '라인스티커': '이모티콘', '미니티콘': '이모티콘',
     '크라우드픽': '이모티콘',
-    '인스타': 'SNS', '인스타그램': 'SNS', '인스타릴스': 'SNS', '스레드': 'SNS', '블로그': 'SNS',
-    '네이버블로그': 'SNS', '치지직': 'SNS', '유튜브': 'SNS', '숲': 'SNS', 'SOOP': 'SNS',
+    'SNS': '콘텐츠',
+    '인스타': '콘텐츠', '인스타그램': '콘텐츠', '인스타릴스': '콘텐츠', '스레드': '콘텐츠', '블로그': '콘텐츠',
+    '네이버블로그': '콘텐츠', '치지직': '콘텐츠', '유튜브': '콘텐츠', '숲': '콘텐츠', 'SOOP': '콘텐츠',
     '릿툰': '콘텐츠', '웹툰': '콘텐츠', '클래스101': '콘텐츠', '클래스101강의': '콘텐츠',
     '스마트스토어': '스토어', '네이버스마트스토어': '스토어'
   };
   // 이름 비교용 — 공백·대소문자 차이를 없앤다
   function platKey(p) { return nfc(String(p == null ? '' : p)).replace(/\s+/g, '').toUpperCase(); }
-  // 플랫폼 이름 → 4분류(이모티콘·SNS·콘텐츠·스토어). 어느 쪽도 아니면 '' (플랫폼별 보기에서 미지정 칸)
+  // 플랫폼 이름 → 3분류(이모티콘·콘텐츠·스토어). 어느 쪽도 아니면 '' (플랫폼별 보기에서 미지정 칸)
   function platGroupOf(p) {
     var k = platKey(p);
     if (!k) return '';
@@ -3093,6 +3106,7 @@
     renderStatus();
     renderSchedSync();
     renderDashSync();
+    renderPlatSync();
     renderProjSync();
   }
 
@@ -3133,6 +3147,7 @@
       attFlush();
       if (schedView.open) { schedFb.denied = false; schedWatch(); }
       if (dashView.open) { dashFb.denied = false; extFb.denied = false; attFb.denied = false; dashWatch(); extWatch(); attWatch(); }
+      if (platView.open) { extFb.denied = false; extWatch(); }
       if (projView.open) { projFb.denied = false; projWatch(); }
     });
   }
@@ -3387,6 +3402,7 @@
   var DASH_RANK = { '피클': '팀장', '키링': '주임', '뮤즈': '주임' };   // 이름 옆 직급 배지 — 직급이 없는 사람은 안 그린다
   var dash = { v: 1, cards: {} };          // 사람 이름 → [ {id,t,done,at,up,del} ]
   var dashView = { open: false };
+  var platView = { open: false };   // 🧊 플랫폼 패널 (플랫폼 얼음·땡 전용 — 주간표·대시보드·프로젝트와 번갈아 열린다)
   var dashFb = { unsub: null, denied: false };
   var dashDrafts = {};                      // 카드별 입력 중인 글 (다시 그려도 안 잃게)
   var dashAddKind = {};                     // 카드별 추가칸의 종류 선택 ('check' 기본 · 'always')
@@ -3685,7 +3701,7 @@
   function stCols() {
     return STATUS.map(function (s) { return { k: s, label: s, sub: '' }; });
   }
-  // 플랫폼별 — 대시보드와 같은 4분류 + 미지정 = 늘 같은 5칸(비어 있어도 서서 끌어다 놓고 + 로 넣는다)
+  // 플랫폼별 — 대시보드와 같은 3분류 + 미지정 = 늘 같은 4칸(비어 있어도 서서 끌어다 놓고 + 로 넣는다)
   function platCols() {
     var out = [{ k: PLAT_NONE, label: PLAT_NONE, sub: '플랫폼 없음', none: true }];
     PLAT_CATS.forEach(function (p) { out.push({ k: p, label: p, sub: '' }); });
@@ -3799,6 +3815,7 @@
   function openWeek() {
     if (dashView.open) closeDash();      // 대시보드와 동시에 열지 않는다
     if (projView.open) closeProj();      // 프로젝트와도 번갈아 열린다
+    if (platView.open) closePlatPane();  // 플랫폼과도 번갈아 열린다
     if (!schedView.monday) { schedView.monday = mondayOf(Date.now()); schedView.key = weekKeyOf(schedView.monday); }
     schedView.open = true;
     schedFb.denied = false;
@@ -4421,6 +4438,7 @@
   function openDash() {
     if (schedView.open) closeWeek();       // 주간표와 동시에 열지 않는다
     if (projView.open) closeProj();        // 프로젝트와도 번갈아 열린다
+    if (platView.open) closePlatPane();    // 플랫폼과도 번갈아 열린다
     dashView.open = true;
     dashFb.denied = false;
     extFb.denied = false;
@@ -4443,7 +4461,7 @@
     $('#dashPane').hidden = true;
     $('#btnDash').setAttribute('aria-pressed', 'false');
     dashUnwatch();
-    extUnwatch();
+    if (!platView.open) extUnwatch();   // 플랫폼 패널이 열려 있으면 그쪽이 extras 구독을 이어 쓴다
     attUnwatch();
     attDayStop();
     applyLayout();
@@ -4451,11 +4469,42 @@
   }
   function toggleDash() { if (dashView.open) closeDash(); else openDash(); }
 
+  /* 🧊 플랫폼 — 플랫폼 얼음·땡 전용 패널 (대시보드에서 분리 · 주간표·대시보드·프로젝트와 번갈아 열린다) */
+  function renderPlatSync() {
+    var n = $('#plNote');
+    if (!n) return;
+    if (extRemote()) { n.textContent = '실시간 저장'; n.className = 'wk-note live'; }
+    else { n.textContent = '이 기기에 저장'; n.className = 'wk-note local'; }
+  }
+  function openPlatPane() {
+    if (schedView.open) closeWeek();      // 주간표와 동시에 열지 않는다
+    if (dashView.open) closeDash();       // 대시보드와도 번갈아 열린다
+    if (projView.open) closeProj();       // 프로젝트와도 번갈아 열린다
+    platView.open = true;
+    extFb.denied = false;
+    $('#platPane').hidden = false;
+    $('#btnPlat').setAttribute('aria-pressed', 'true');
+    renderExtras();
+    renderPlatSync();
+    extWatch();
+    applyLayout();
+    if (isCoarse()) { try { $('#platPane').scrollTop = 0; } catch (e) {} }
+  }
+  function closePlatPane() {
+    platView.open = false;
+    $('#platPane').hidden = true;
+    $('#btnPlat').setAttribute('aria-pressed', 'false');
+    if (!dashView.open) extUnwatch();     // 대시보드(운영 원칙)가 열려 있으면 그쪽이 이어 쓴다
+    applyLayout();
+    if (!isLocked(room()) && !isCoarse()) setTimeout(function () { input.focus(); }, 20);
+  }
+  function togglePlatPane() { if (platView.open) closePlatPane(); else openPlatPane(); }
+
   /* ══════════ 대시보드 확장 — 🧊 플랫폼 얼음·땡 · 📌 운영 원칙·공지 ══════════ */
   var EXT_KEY = 'bgs.talk.dashboard_extras.v1';
-  var EX_CATS = PLAT_CATS;   // 플랫폼 큰 분류 4개 (위 AI 카드와 같은 폭의 4열 · 주간표 플랫폼별 보기와 같은 목록)
+  var EX_CATS = PLAT_CATS;   // 플랫폼 큰 분류 3개 (위 AI 카드와 같은 폭의 3열 · 주간표 플랫폼별 보기와 같은 목록)
   var EX_CAT_DOT = {
-    '이모티콘': '#4A7DFF', 'SNS': '#0E9AA7', '콘텐츠': '#E8873A',
+    '이모티콘': '#4A7DFF', '콘텐츠': '#E8873A',
     '스토어': '#8B5CF6', '기타': '#9FB4D2'
   };
   var extras = { v: 1, platforms: [], checklist: [] };   // platforms: [{id,n,cat,s:'ice'|'hot',m,at,up,del}] · checklist(= 📌 운영 원칙·공지, 저장 필드 호환 유지): [{id,t,at,up,del}]
@@ -4466,10 +4515,12 @@
 
   function normPlat(x) {
     if (!x || !x.id) return null;
+    // 예전 4분류 저장값 cat === 'SNS'는 '콘텐츠'로 읽는다(SNS·콘텐츠 합침)
+    var c = x.cat === 'SNS' ? '콘텐츠' : x.cat;
     return {
       id: String(x.id),
       n: String(x.n == null ? '' : x.n).slice(0, 24),
-      cat: EX_CATS.indexOf(x.cat) >= 0 ? x.cat : '기타',
+      cat: EX_CATS.indexOf(c) >= 0 ? c : '기타',
       s: x.s === 'hot' ? 'hot' : 'ice',
       m: String(x.m == null ? '' : x.m).slice(0, 60),
       at: Number(x.at) || 0,
@@ -4550,7 +4601,8 @@
     extFb.unsub = null;
   }
   function extWatch() {
-    if (!dashView.open || !extRemote() || extFb.unsub) return;
+    // 운영 원칙(checklist)은 대시보드, 플랫폼(platforms)은 플랫폼 패널이 보여 준다 — 둘 중 하나라도 열려 있으면 구독
+    if (!(dashView.open || platView.open) || !extRemote() || extFb.unsub) return;
     try {
       extFb.unsub = extRef().onSnapshot(function (snap) {
         var d = snapExists(snap) ? (snap.data() || {}) : {};
@@ -4559,10 +4611,11 @@
         extras.platforms = mergeList(extras.platforms, rp, normPlat);
         extras.checklist = mergeList(extras.checklist, rc, normCheck);
         saveExtras();
-        if (dashView.open) renderExtras();
+        if (dashView.open || platView.open) renderExtras();
+        renderPlatSync();
         if (extNeedsPush({ platforms: rp, checklist: rc })) pushExtras();
-      }, function () { extFb.denied = true; });
-    } catch (e) { extFb.denied = true; }
+      }, function () { extFb.denied = true; renderPlatSync(); });
+    } catch (e) { extFb.denied = true; renderPlatSync(); }
   }
 
   function platRowHTML(x) {
@@ -4600,7 +4653,7 @@
         '<span class="ex-sum ice">🧊 얼음 ' + ice + '</span>';
     }
 
-    // 5개 분류를 늘 같은 순서로 — 비어 있어도 블럭을 그려 위 카드와 열을 맞춘다
+    // 3개 분류(+(있으면) 기타)를 늘 같은 순서로 — 비어 있어도 블럭을 그려 위 카드와 열을 맞춘다
     var cats = EX_CATS.slice();
     if (plist.some(function (x) { return (x.cat || '기타') === '기타'; })) cats.push('기타');
     grid.innerHTML = cats.map(function (c) {
@@ -4710,7 +4763,7 @@
       t.up = Date.now();
       saveExtras();
       pushExtras();
-      if (dashView.open) renderExtras();
+      if (dashView.open || platView.open) renderExtras();
       toast('되돌렸어요');
     });
   }
@@ -4777,7 +4830,7 @@
       t.up = Date.now();
       saveExtras();
       pushExtras();
-      if (dashView.open) renderExtras();
+      if (dashView.open || platView.open) renderExtras();
       toast('되돌렸어요');
     });
   }
@@ -5009,6 +5062,9 @@
     /* ── 좌우 분할(나란히 ↔ 크게) · 가운데 경계 끌어 폭 조절 ── */
     $('#wkMode').addEventListener('click', toggleMode);
     $('#dkMode').addEventListener('click', toggleMode);
+    $('#plMode').addEventListener('click', toggleMode);
+    $('#btnPlat').addEventListener('click', togglePlatPane);
+    $('#plClose').addEventListener('click', closePlatPane);
     $('#splitter').addEventListener('pointerdown', splitDragStart);
     $('#splitter').addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeSplit(-2); }
@@ -5180,60 +5236,64 @@
       if (!i) return;
       dashDrafts[i.getAttribute('data-din')] = i.value;
     });
-    /* ── 대시보드 확장 — 운영 원칙·공지(최상단) · AI 출석부(그 아래) · 플랫폼 얼음·땡(AI 카드 아래) — 한 패널에서 함께 위임 ── */
-    $('#dashPane').addEventListener('click', function (e) {
-      var b;
-      if ((b = e.target.closest('[data-atck]'))) { attCheckIn(b.getAttribute('data-atck')); return; }
-      if ((b = e.target.closest('[data-attwhen]'))) {
-        var ap = b.getAttribute('data-attwhen');
-        toast(ap + ' 마지막 확인 — ' + attExact(attRec(ap).at));
-        return;
-      }
-      if ((b = e.target.closest('[data-xtog]'))) { togglePlat(b.getAttribute('data-xtog')); return; }
-      if ((b = e.target.closest('[data-xdel]'))) { delPlat(b.getAttribute('data-xdel')); return; }
-      if ((b = e.target.closest('[data-rledit]'))) { startRuleEdit(b.getAttribute('data-rledit')); return; }
-      if ((b = e.target.closest('[data-rlsave]'))) { saveRuleEdit(b.getAttribute('data-rlsave')); return; }
-      if ((b = e.target.closest('[data-cdel]'))) { delCheck(b.getAttribute('data-cdel')); return; }
-    });
-    $('#dashPane').addEventListener('submit', function (e) {
-      var f = e.target.closest('[data-xform]');
-      if (!f) return;
-      e.preventDefault();
-      var kind = f.getAttribute('data-xform') || '';
-      var inp = f.querySelector('[data-xin]');
-      if (kind === 'ck') addRule(inp ? inp.value : '');
-      else addPlatform(kind.indexOf('c:') === 0 ? kind.slice(2) : '', inp ? inp.value : '');
-    });
-    $('#dashPane').addEventListener('input', function (e) {
-      var t = e.target;
-      if (!t || !t.getAttribute) return;
-      var rid = t.getAttribute('data-rlin');
-      if (rid) { if (exRuleEdit && exRuleEdit.id === rid) exRuleEdit.text = t.value; return; }
-      var mid = t.getAttribute('data-xmemo');
-      if (mid) { exMemos[mid] = t.value; return; }
-      var kin = t.getAttribute('data-xin');
-      if (!kin) return;
-      if (kin === 'ck') exDrafts.ck = t.value;
-      else if (kin.indexOf('c:') === 0) exDrafts.plat[kin.slice(2)] = t.value;
-    });
-    $('#dashPane').addEventListener('change', function (e) {
-      var t = e.target;
-      if (!t || !t.getAttribute) return;
-      var mid = t.getAttribute('data-xmemo');
-      if (mid) setPlatMemo(mid, t.value);
-    });
-    $('#dashPane').addEventListener('keydown', function (e) {
-      var t = e.target;
-      if (!t || !t.getAttribute) return;
-      var rid = t.getAttribute('data-rlin');
-      if (rid) {
-        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveRuleEdit(rid); }
-        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRuleEdit(); }
-        return;
-      }
-      if (!t.getAttribute('data-xmemo')) return;
-      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); t.blur(); }
-    });
+    /* ── 대시보드 확장 — 운영 원칙·공지·AI 출석부(대시보드) · 플랫폼 얼음·땡(플랫폼 패널) — 두 패널에 같은 위임 ── */
+    function bindExtrasPane(el) {
+      el.addEventListener('click', function (e) {
+        var b;
+        if ((b = e.target.closest('[data-atck]'))) { attCheckIn(b.getAttribute('data-atck')); return; }
+        if ((b = e.target.closest('[data-attwhen]'))) {
+          var ap = b.getAttribute('data-attwhen');
+          toast(ap + ' 마지막 확인 — ' + attExact(attRec(ap).at));
+          return;
+        }
+        if ((b = e.target.closest('[data-xtog]'))) { togglePlat(b.getAttribute('data-xtog')); return; }
+        if ((b = e.target.closest('[data-xdel]'))) { delPlat(b.getAttribute('data-xdel')); return; }
+        if ((b = e.target.closest('[data-rledit]'))) { startRuleEdit(b.getAttribute('data-rledit')); return; }
+        if ((b = e.target.closest('[data-rlsave]'))) { saveRuleEdit(b.getAttribute('data-rlsave')); return; }
+        if ((b = e.target.closest('[data-cdel]'))) { delCheck(b.getAttribute('data-cdel')); return; }
+      });
+      el.addEventListener('submit', function (e) {
+        var f = e.target.closest('[data-xform]');
+        if (!f) return;
+        e.preventDefault();
+        var kind = f.getAttribute('data-xform') || '';
+        var inp = f.querySelector('[data-xin]');
+        if (kind === 'ck') addRule(inp ? inp.value : '');
+        else addPlatform(kind.indexOf('c:') === 0 ? kind.slice(2) : '', inp ? inp.value : '');
+      });
+      el.addEventListener('input', function (e) {
+        var t = e.target;
+        if (!t || !t.getAttribute) return;
+        var rid = t.getAttribute('data-rlin');
+        if (rid) { if (exRuleEdit && exRuleEdit.id === rid) exRuleEdit.text = t.value; return; }
+        var mid = t.getAttribute('data-xmemo');
+        if (mid) { exMemos[mid] = t.value; return; }
+        var kin = t.getAttribute('data-xin');
+        if (!kin) return;
+        if (kin === 'ck') exDrafts.ck = t.value;
+        else if (kin.indexOf('c:') === 0) exDrafts.plat[kin.slice(2)] = t.value;
+      });
+      el.addEventListener('change', function (e) {
+        var t = e.target;
+        if (!t || !t.getAttribute) return;
+        var mid = t.getAttribute('data-xmemo');
+        if (mid) setPlatMemo(mid, t.value);
+      });
+      el.addEventListener('keydown', function (e) {
+        var t = e.target;
+        if (!t || !t.getAttribute) return;
+        var rid = t.getAttribute('data-rlin');
+        if (rid) {
+          if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveRuleEdit(rid); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRuleEdit(); }
+          return;
+        }
+        if (!t.getAttribute('data-xmemo')) return;
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); t.blur(); }
+      });
+    }
+    bindExtrasPane($('#dashPane'));
+    bindExtrasPane($('#platPane'));
     $('#wkClose').addEventListener('click', closeWeek);
     $('#wkCopy').addEventListener('click', function () {
       copyText(buildWeekText(), '주간표를 복사했어요', '주간표 — 직접 복사해 주세요');
@@ -5506,6 +5566,7 @@
       if (open.length) { open.forEach(function (id) { $('#' + id).hidden = true; }); return; }
       if (schedView.open) closeWeek();
       else if (dashView.open) closeDash();
+      else if (platView.open) closePlatPane();
       else if (projView.open) closeProj();
     });
 
@@ -5567,7 +5628,7 @@
       loadExtras();
       extras.platforms = mergeList(keepP, extras.platforms, normPlat);
       extras.checklist = mergeList(keepC, extras.checklist, normCheck);
-      if (dashView.open) renderExtras();
+      if (dashView.open || platView.open) renderExtras();
     });
 
     // 같은 기기 다른 탭에서 출석부를 고쳐도 바로 반영 (로컬 폴백)
@@ -6254,6 +6315,7 @@
   function openProj() {
     if (schedView.open) closeWeek();
     if (dashView.open) closeDash();
+    if (platView.open) closePlatPane();
     projView.open = true;
     projFb.denied = false;
     $('#projPane').hidden = false;
@@ -6301,12 +6363,12 @@
     catch (e) { return (window.innerWidth || 0) >= LAYOUT_MIN_W; }
   }
   function splitOn() {
-    return layout.mode === 'split' && wideEnough() && (schedView.open || dashView.open || projView.open);
+    return layout.mode === 'split' && wideEnough() && (schedView.open || dashView.open || projView.open || platView.open);
   }
   // 토글 자리 — 지금 나란히면 '⛶ 크게', 크게면 '◧ 나란히'
   function paintModeBtns() {
     var toFull = layout.mode === 'split';
-    ['wkMode', 'dkMode', 'prMode'].forEach(function (id) {
+    ['wkMode', 'dkMode', 'prMode', 'plMode'].forEach(function (id) {
       var b = $('#' + id);
       if (!b) return;
       b.setAttribute('data-mode', layout.mode);
